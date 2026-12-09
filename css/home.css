@@ -13,3 +13,6 @@
 #grid-home .character-grid { --tile-size: min(112px, 14vh, 9vw); }
 #buttons-home { display: contents; }
 #buttons-home .btn-large { width: min(280px, 100%); min-width: 0; }
+
+#howToPlay-home { position: relative; top: -10px; }  /* How to Play: up */
+#logo-home { transform: translateY(20px); }        /* logo: down */

@@ -38,6 +38,8 @@
 
   #home-container { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto; row-gap: 14px; }
   #logo-home .logo { height: min(220px, 26vh); }
+  #howToPlay-home { top: 0; }
+  #logo-home { transform: none; }
   #grid-home { align-items: center; }
   #grid-home .character-grid { --tile-size: min(88px, 10vh, 24vw); }
   #buttons-home .btn-large { width: min(300px, 100%); }
@@ -85,4 +87,30 @@
   .score-draws span { display: none; }
   .modal-actions { flex-direction: column-reverse; align-items: stretch; }
   .modal-actions .btn { max-width: none; }
+}
+
+
+/* For short screens (phones held sideways, very short windows)
+   Pills, gaps and padding get thinner, and the board and character tiles
+   are sized from the window height, so nothing overlaps. */
+@media (max-height: 520px) {
+  :root {
+    --board-size: min(430px, 50vw, calc(100vh - 170px));
+    --tile-size: min(120px, 10vw, calc((100vh - 190px) / 3));
+        --lobby-card-width: max(90px, min(160px, 17vw, calc((100vh - 185px) * 0.95)));
+    --game-card-width: max(100px, min(150px, 40vh, 22vw));
+  }
+  .screen { padding: 8px 16px; }
+  #lobby-container, #game-container { gap: 6px; }
+  .title-pill { padding: 5px 24px; font-size: 13px; }
+  .btn-glass, .room-chip { min-height: 26px; padding: 3px 12px; font-size: 11px; }
+  .turn-pill { padding: 4px 18px; font-size: 13px; }
+  .grid-frame { padding: 8px; }
+  .character-grid, .board { gap: 6px; }
+  .btn-large { min-height: 36px; font-size: 14px; }
+  .btn-outline { min-height: 24px; }
+  .game-card-picture { padding: 4px; }
+  .status-badge { padding: 2px 6px; font-size: clamp(9px, 3vh, 10px); }
+  .score-side, .score-draws { padding: 5px 16px; }
+  .hint { font-size: 12px; }
 }
