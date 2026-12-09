@@ -6,6 +6,7 @@
 
 /* For screens smaller than 768px (tablets and smaller screens)
    Tablets keep the desktop layout; it only gets smaller. */
+
 @media (max-width: 768px) {
   .screen { padding: 20px 18px; }
   .title-pill { padding: 8px 26px; font-size: 14px; }
@@ -14,13 +15,13 @@
   .lobby-card { padding: 8px; }
   .player-name, .scoreboard { font-size: 12px; }
   .score-side { padding: 9px 14px; }
+
   /* Smaller mascots so they still fit beside the pop-up */
   .mascot-left { height: 170px; left: -71px; }
   #result-modal .mascot-left[src*="win"] { height: 230px; left: -144px; }
   #result-modal .mascot-left[src*="losestreak"] { height: 160px; left: -113px; }
   .mascot-right { height: 165px; right: -95px; }
   #joinRoom-modal .mascot-right { height: 170px; right: -90px; }
-  #gameEnded-modal .mascot-right, #roomClosed-modal .mascot-right { height: 155px; right: -88px; bottom: -18px; }
   .mascot-top-right { height: 140px; top: -100px; }
   .mascot-bottom-left { height: 115px; left: -28px; bottom: -12px; }
 }
@@ -63,6 +64,7 @@
   .modal-card { padding: 20px 18px; }
   .code-box { width: 46px; height: 54px; font-size: 26px; }
   .modal-mascot { display: none; }
+  #gameEnded-modal .modal-card, #roomClosed-modal .modal-card { min-height: 0; } /* no Sadness on phones */
   .mascot-top-right { display: block; height: 110px; right: 14px; top: -80px; }
   .result-card .modal-title { font-size: 22px; }
 
