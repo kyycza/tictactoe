@@ -8,6 +8,7 @@ import { CharacterPicker } from "../components/character-picker.js";
 import { ConfirmModal, showRoomEnded } from "../components/confirm-modal.js";
 import { LobbyPlayerCard } from "../components/lobby-player-card.js";
 import { showToast } from "../components/toast.js";
+import { goTo } from "../main.js";
 
 export class LobbyPage {
   constructor() {
@@ -86,10 +87,7 @@ export class LobbyPage {
   // Runs every time the room changes (this window or the other player)
   update(room) {
     if (!room || room.status === "closed") return this.showRoomClosed(room);
-    if (room.status !== "waiting") {
-      this.hint.textContent = "The game has started! The game screen comes in the next update.";
-      return;
-    }
+    if (room.status !== "waiting") return goTo("game");
     this.room = room;
 
     this.cardX.update(room);
