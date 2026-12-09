@@ -4,8 +4,9 @@
 import { ASSETS } from "../utils/characters.js";
 import { createImage, setupButton, setupIconButton } from "../utils/helpers.js";
 import { CharacterPicker } from "../components/character-picker.js";
+import { CreateRoomModal } from "../components/create-room-modal.js";
 import { HowToPlayModal } from "../components/how-to-play-modal.js";
-import { showToast } from "../components/toast.js";
+import { JoinRoomModal } from "../components/join-room-modal.js";
 
 export class HomePage {
   constructor() {
@@ -37,9 +38,9 @@ export class HomePage {
 
     setupIconButton(this.howToPlayButton, "info", "HOW TO PLAY", ["btn-chip"], () => new HowToPlayModal().open());
     this.howToPlayButton.id = "howToPlay-home";
-    setupButton(this.createButton, "CREATE ROOM", ["btn-primary", "btn-large"], () => {});
+    setupButton(this.createButton, "CREATE ROOM", ["btn-primary", "btn-large"], () => new CreateRoomModal().open());
     this.createButton.id = "createRoom-home";
-    setupButton(this.joinButton, "JOIN A ROOM", ["btn-secondary", "btn-large"], () => {});
+    setupButton(this.joinButton, "JOIN A ROOM", ["btn-secondary", "btn-large"], () => new JoinRoomModal().open());
     this.joinButton.id = "joinRoom-home";
   }
 
