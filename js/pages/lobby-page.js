@@ -2,7 +2,7 @@
 // then the host presses START GAME
 
 import { otherRole } from "../utils/game-logic.js";
-import { setupButton, setupIconButton, setupRoomChip, tryAction } from "../utils/helpers.js";
+import { setStatusText, setupButton, setupIconButton, setupRoomChip, tryAction } from "../utils/helpers.js";
 import { exitToHome, getRoom, pickCharacter, showNewNotice, startGame, toggleReady, watchRoom } from "../utils/room-store.js";
 import { CharacterPicker } from "../components/character-picker.js";
 import { ConfirmModal, showRoomEnded } from "../components/confirm-modal.js";
@@ -116,7 +116,7 @@ export class LobbyPage {
     if (this.role === "spectator") {
       hint = "You're watching this room. The game starts when the host presses Start.";
     } else if (!guest) {
-      hint = `Waiting for a player to join. Share the room code ${room.code}.`;
+      hint = `Share the room code ${room.code}. Waiting for a player to join…`;
     } else if (!me.ready) {
       hint = "Pick your mark, then press Ready.";
     } else if (this.role === "X" && !guest.ready) {
@@ -130,8 +130,8 @@ export class LobbyPage {
       hint = `Waiting for ${host.name} to start the game…`;
     }
 
-    this.hint.textContent = hint;
-    this.startButton.textContent = this.role === "X" ? "START GAME" : "WAITING FOR HOST…";
+    setStatusText(this.hint, hint);
+    setStatusText(this.startButton, this.role === "X" ? "START GAME" : "WAITING FOR HOST…");
     this.startButton.classList.toggle("is-grey", !canStart);
     this.startButton.setAttribute("aria-disabled", canStart ? "false" : "true");
   }

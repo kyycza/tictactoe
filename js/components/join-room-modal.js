@@ -2,7 +2,7 @@
 // JOIN ROOM (play as Player 2) or SPECTATE (watch the game)
 
 import { ASSETS } from "../utils/characters.js";
-import { ROOM_CODE_LENGTH, setFieldError, setupButton } from "../utils/helpers.js";
+import { ROOM_CODE_LENGTH, setFieldError, setStatusText, setupButton } from "../utils/helpers.js";
 import { joinRoom } from "../utils/room-store.js";
 import { checkPlayerName, checkRoomCode, validateInput } from "../utils/validation.js";
 import { CodeBoxes } from "./code-boxes.js";
@@ -57,7 +57,7 @@ export class JoinRoomModal {
     const name = this.nameField.input.value.trim();
     this.joinButton.disabled = true;
     this.spectateButton.disabled = true;
-    this.message.textContent = asSpectator ? "Finding the game…" : "Joining the room…";
+    setStatusText(this.message, asSpectator ? "Finding the game…" : "Joining the room…");
 
     try {
       const room = await joinRoom(this.codeBoxes.getValue(), name, asSpectator);
@@ -65,7 +65,7 @@ export class JoinRoomModal {
       if (asSpectator) showToast("You're watching this game.", "success");
       goTo(room.status === "waiting" ? "lobby" : "game");
     } catch (error) {
-      this.message.textContent = "";
+      setStatusText(this.message, "");
       if (error.field === "name") setFieldError(this.nameField.input, error.message);
       else if (error.field === "code") setFieldError(this.codeBoxes.input, error.message);
       else showToast(error.message, "error");

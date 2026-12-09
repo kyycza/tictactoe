@@ -17,6 +17,14 @@ export function setupButton(button, text, classNames, onClick) {
   if (onClick) button.addEventListener("click", onClick);
 }
 
+// Sets a text that may still be waiting or loading (it ends with "…", e.g.
+// "Waiting for Cza…"). The "…" becomes three dots that animate (CSS .loading-dots).
+export function setStatusText(element, text) {
+  const isWaiting = text.endsWith("…");
+  element.textContent = isWaiting ? text.slice(0, -1) : text;
+  element.classList.toggle("loading-dots", isWaiting);
+}
+
 // Button with an icon in front of the text
 export function setupIconButton(button, iconName, text, classNames, onClick) {
   setupButton(button, "", classNames, onClick);

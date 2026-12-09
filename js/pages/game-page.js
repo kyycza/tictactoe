@@ -3,7 +3,7 @@
 
 import { applyPlayerColors } from "../utils/characters.js";
 import { isBoardEmpty } from "../utils/game-logic.js";
-import { setupIconButton, setupRoomChip, tryAction } from "../utils/helpers.js";
+import { setStatusText, setupIconButton, setupRoomChip, tryAction } from "../utils/helpers.js";
 import { icon } from "../utils/icons.js";
 import { exitToHome, getRoleName, getRoom, makeMove, requestRematch, restartRound, showNewNotice, watchRoom } from "../utils/room-store.js";
 import { ConfirmModal, showRoomEnded } from "../components/confirm-modal.js";
@@ -131,7 +131,7 @@ export class GamePage {
     } else {
       text = `Waiting for ${getRoleName(room, room.turn)}…`;
     }
-    this.turnPill.textContent = text;
+    setStatusText(this.turnPill, text);
     this.turnPill.dataset.role = role;
   }
 
@@ -199,8 +199,11 @@ export class GamePage {
   showGameEnded(room) {
     this.destroy();
     const scores = this.room.scores;
-    const finalScore = `Final score: ${getRoleName(this.room, "X")} ${scores.X} – ${scores.O} ${getRoleName(this.room, "O")} (Draws ${scores.draw}).`;
     const who = room && room.leftBy ? room.leftBy : "A player";
-    showRoomEnded("gameEnded-modal", "GAME ENDED", `${who} left the game, so the game has ended. ${finalScore}`);
+    showRoomEnded("gameEnded-modal", "GAME ENDED", `${who} left the game, so the game has ended.`, [
+      "FINAL SCORE",
+      `${getRoleName(this.room, "X")} ${scores.X} – ${scores.O} ${getRoleName(this.room, "O")}`,
+      `Draws: ${scores.draw}`,
+    ]);
   }
 }

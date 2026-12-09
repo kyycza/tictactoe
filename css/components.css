@@ -33,6 +33,16 @@
 /* Grey but still clickable: the click explains why it can't be used yet */
 .is-grey { background: #B8B9C8 !important; color: #5c5d75 !important; border-color: #9a9bb0 !important; cursor: not-allowed; box-shadow: none; }
 
+/* ---------- Waiting / loading texts ----------
+   setStatusText() adds .loading-dots to texts like "Waiting for Cza…".
+   The three dots appear one by one: the box always has room for all three,
+   so the text never jumps. */
+.loading-dots::after {
+  content: "..."; display: inline-block; clip-path: inset(0 100% 0 0);
+  animation: loading-dots 1.2s steps(4, jump-none) infinite;
+}
+@keyframes loading-dots { to { clip-path: inset(0 0 0 0); } }
+
 /* ---------- Pills at the top ---------- */
 .top-bar { width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
 .top-bar > :first-child { justify-self: start; }

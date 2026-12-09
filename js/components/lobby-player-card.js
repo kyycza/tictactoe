@@ -3,7 +3,7 @@
 // and the READY pill (a button on your own card).
 
 import { ASSETS, createCharacterImage, getCharacter } from "../utils/characters.js";
-import { createImage } from "../utils/helpers.js";
+import { createImage, setStatusText } from "../utils/helpers.js";
 import { icon } from "../utils/icons.js";
 import { showToast } from "./toast.js";
 
@@ -77,9 +77,10 @@ export class LobbyPlayerCard {
     // READY pill: dashed = not ready, solid green = ready. Only your own is a button.
     this.readyPill.setAttribute("aria-disabled", this.isMine ? "false" : "true");
     this.readyPill.replaceChildren();
-    if (!player) this.readyPill.textContent = "WAITING FOR PLAYER…";
+    this.readyPill.classList.remove("loading-dots");
+    if (!player) setStatusText(this.readyPill, "WAITING FOR PLAYER…");
     else if (player.ready) this.readyPill.append(icon("check"), "READY");
-    else this.readyPill.textContent = "READY";
+    else setStatusText(this.readyPill, "READY");
     this.readyPill.setAttribute("aria-label", this.isMine ? (player.ready ? "Ready. Press to change your character" : "Press when ready") : this.readyPill.textContent);
   }
 }

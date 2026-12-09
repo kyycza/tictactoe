@@ -1,15 +1,17 @@
-// main.js — shows the right page: #home or #lobby
+// main.js — shows the right page: #home, #lobby or #game
 
 import { closeAllPopups } from "./utils/helpers.js";
 import { getRoom, leaveRoom, startSync } from "./utils/room-store.js";
 import { clearCurrentSeat, getCurrentSeat, savePendingMessage, takePendingMessage } from "./utils/storage.js";
 import { showToast } from "./components/toast.js";
+import { GamePage } from "./pages/game-page.js";
 import { HomePage } from "./pages/home-page.js";
 import { LobbyPage } from "./pages/lobby-page.js";
 
 const pages = {
   home: HomePage,
   lobby: LobbyPage,
+  game: GamePage,
 };
 
 let currentPage = null;
@@ -31,7 +33,8 @@ function getAllowedPage() {
     return "home";
   }
   if (!room) return "home";
-  return "lobby"; // the game page comes in the next update
+  if (room.status === "waiting") return "lobby";
+  return "game";
 }
 
 function showPage() {

@@ -26,6 +26,11 @@
 .modal-icon-button:hover { background: rgba(255, 255, 255, 0.5); }
 .modal-icon-button .icon { width: 22px; height: 22px; }
 .modal-message { margin: 0 0 4px; font-size: 15px; line-height: 1.5; }
+/* Extra lines under the message, e.g. the final score on Game ended */
+.modal-details { margin-top: 12px; padding: 10px 14px; border-radius: 8px; background: rgba(255, 255, 255, 0.55); text-align: center; }
+.modal-details p:first-child { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--popup-title); }
+.modal-details p:nth-child(2) { margin: 2px 0; font-size: 18px; font-weight: 700; }
+.modal-details p:nth-child(3) { font-size: 13px; }
 .modal-actions { display: flex; justify-content: center; gap: 14px; margin-top: 18px; }
 .modal-actions .btn { flex: 1; max-width: 200px; }
 

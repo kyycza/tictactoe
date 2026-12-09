@@ -1,6 +1,7 @@
 // game-player-card.js — a player's character beside the board, with a status
 // badge. The player whose turn it is glows and bounces; the other one fades.
 
+import { setStatusText } from "../utils/helpers.js";
 import { createCharacterImage } from "../utils/characters.js";
 import { getRoleName } from "../utils/room-store.js";
 
@@ -48,7 +49,7 @@ export class GamePlayerCard {
     else if (room.status === "finished") status = room.winner === "draw" ? "Draw" : "Waiting…";
     else if (isTheirTurn) status = isYou ? "Your turn!" : "Choosing a move…";
 
-    this.badge.textContent = status;
+    setStatusText(this.badge, status);
     this.container.classList.toggle("is-active", isTheirTurn || isWinner);
     this.container.setAttribute("aria-label", `${getRoleName(room, this.role)}: ${status}`);
   }

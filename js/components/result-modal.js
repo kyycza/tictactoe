@@ -5,7 +5,7 @@
 
 import { ASSETS, createCharacterImage } from "../utils/characters.js";
 import { otherRole } from "../utils/game-logic.js";
-import { setupButton } from "../utils/helpers.js";
+import { setStatusText, setupButton } from "../utils/helpers.js";
 import { getOpponentName } from "../utils/room-store.js";
 import { Modal } from "./modal.js";
 
@@ -88,11 +88,20 @@ export class ResultModal {
     const iAmReady = room.rematch[room.role];
     const opponentReady = room.rematch[otherRole(room.role)];
 
+    let button = "PLAY AGAIN";
+    let status = "";
+    if (iAmReady && opponentReady) {
+      button = "STARTING…";
+      status = "Both players are ready! Starting the next round…";
+    } else if (iAmReady) {
+      button = "WAITING…";
+      status = `Waiting for ${opponentName} to press Play again…`;
+    } else if (opponentReady) {
+      status = `${opponentName} wants a rematch!`;
+    }
     this.playAgainButton.disabled = iAmReady;
-    this.playAgainButton.textContent = iAmReady ? "WAITING…" : "PLAY AGAIN";
-    if (iAmReady) this.status.textContent = `Waiting for ${opponentName} to press Play again…`;
-    else if (opponentReady) this.status.textContent = `${opponentName} wants a rematch!`;
-    else this.status.textContent = "";
+    setStatusText(this.playAgainButton, button);
+    setStatusText(this.status, status);
   }
 
   isOpen() {

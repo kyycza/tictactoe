@@ -3,7 +3,7 @@
 // 2. Shows the 5-character room code → Copy room code / ENTER LOBBY
 
 import { ASSETS } from "../utils/characters.js";
-import { copyRoomCode, setupButton, setupIconButton } from "../utils/helpers.js";
+import { copyRoomCode, setStatusText, setupButton, setupIconButton } from "../utils/helpers.js";
 import { icon } from "../utils/icons.js";
 import { createRoom, leaveRoom } from "../utils/room-store.js";
 import { clearCurrentSeat } from "../utils/storage.js";
@@ -82,13 +82,13 @@ export class CreateRoomModal {
     const name = this.nameField.input.value.trim();
 
     this.createButton.disabled = true;
-    this.message.textContent = "Creating your room…";
+    setStatusText(this.message, "Creating your room…");
     try {
       this.room = await createRoom(name);
-      this.message.textContent = "";
+      setStatusText(this.message, "");
       this.showStepTwo();
     } catch (error) {
-      this.message.textContent = "";
+      setStatusText(this.message, "");
       showToast(error.message, "error");
     }
     this.createButton.disabled = false;
