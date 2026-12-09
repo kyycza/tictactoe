@@ -1,0 +1,15 @@
+/* ============================================================
+   home.css — landing page (HomePage, ids end in -home)
+   Logo + character grid side by side, the two big buttons below.
+   ============================================================ */
+
+#home-container {
+  display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto;
+  justify-content: center; align-content: center; justify-items: center; align-items: center;
+  column-gap: clamp(40px, 9vw, 150px); row-gap: clamp(24px, 6vh, 64px);
+}
+#logo-home .logo { height: min(430px, 54vh, 42vw); width: auto; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.25)); }
+#grid-home { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+#grid-home .character-grid { --tile-size: min(112px, 14vh, 9vw); }
+#buttons-home { display: contents; }
+#buttons-home .btn-large { width: min(280px, 100%); min-width: 0; }
