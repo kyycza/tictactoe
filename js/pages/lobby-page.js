@@ -155,6 +155,11 @@ export class LobbyPage {
     tryAction(startGame);
   }
 
+  // The browser's Back button: same as pressing BACK (once, even if pressed twice)
+  confirmExit() {
+    if (!document.getElementById("leave-modal")) this.confirmLeave();
+  }
+
   confirmLeave() {
     const messages = {
       X: `You're the host. Leaving closes room ${this.room.code} for everyone.`,

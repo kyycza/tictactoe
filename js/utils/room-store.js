@@ -10,6 +10,12 @@
 //   JOY26-START      "flag": the host pressed Start game
 //   JOY26-AGAIN2X    "flag": Player 1 pressed Play again after board 2
 //   JOY26-RESTART2   "flag": someone restarted board 2
+//   JOY26-AWAYX / -AWAYO  "flag": that player's window was closed or refreshed. The
+//                    page clears it when it comes back (a refresh). If it stays up for
+//                    AWAY_GRACE_MS, the others end the game (the window was really closed).
+//   JOY26-BACKX / -BACKO  a board with a timestamp at (0,0), written when that player's
+//                    window comes back from a refresh. Others compare it to the last one
+//                    they saw, so the "is back!" toast never depends on catching the flag.
 //
 // A flag is raised by calling createGame twice on that key, so check() becomes
 // "true" for the other player. Every window asks the servlet for changes every
@@ -30,6 +36,7 @@ import { showToast } from "../components/toast.js";
 import { goTo } from "../main.js";
 
 const POLL_MS = 1000;
+const AWAY_GRACE_MS = 10000; // how long a refreshing player has to come back
 
 const roomKeys = {
   board: (code, number) => (number === 1 ? code : `${code}-B${number}`),
@@ -38,6 +45,8 @@ const roomKeys = {
   start: (code) => `${code}-START`,
   again: (code, number, role) => `${code}-AGAIN${number}${role}`,
   restart: (code, number) => `${code}-RESTART${number}`,
+  away: (code, role) => `${code}-AWAY${role}`,
+  back: (code, role) => `${code}-BACK${role}`,
 };
 
 // ---------- This window's copy of the room ----------
@@ -70,6 +79,8 @@ function newRoom(code, role) {
     rematch: { X: false, O: false },
     loseStreak: 0,
     leftBy: "", notice: null,
+    awaySince: { X: 0, O: 0 },
+    backStamp: { X: null, O: null }, // last "I'm back" stamp seen (null = not read yet)
   };
 }
 
@@ -239,7 +250,6 @@ export async function joinRoom(roomCode, playerName, asSpectator) {
       await writeName(code, playerName, 1);
       await writePlayerState(code, "O", "", false);
     }
-    // ALREADY_STARTED: someone took the last seat first, so you watch instead
   }
 
   const room = newRoom(code, role);
@@ -292,13 +302,84 @@ export function leaveRoom() {
   const code = room.code;
   // Player 2 leaving the lobby only leaves; anyone else ends the game for everyone
   const keys = room.role === "O" && wasInLobby
-    ? [code, roomKeys.player(code, "O")]
-    : [code, roomKeys.names(code), roomKeys.start(code), roomKeys.player(code, "X"), roomKeys.player(code, "O"),
-       roomKeys.board(code, room.boardNo), roomKeys.board(code, room.boardNo + 1)];
+    ? [code, roomKeys.player(code, "O"), roomKeys.away(code, "O")]
+    : allRoomKeys(room);
   keys.forEach((key) => resetGame(key, true).catch(() => {}));
 }
 
-// BACK in the lobby / QUIT in the game: leave the room and go to the landing page
+function allRoomKeys(room) {
+  const code = room.code;
+  return [code, roomKeys.names(code), roomKeys.start(code), roomKeys.player(code, "X"), roomKeys.player(code, "O"),
+    roomKeys.board(code, room.boardNo), roomKeys.board(code, room.boardNo + 1),
+    roomKeys.away(code, "X"), roomKeys.away(code, "O"), roomKeys.back(code, "X"), roomKeys.back(code, "O")];
+}
+
+// After a refresh: leave a new timestamp so the others can tell this player came back
+async function stampBack(room) {
+  const key = roomKeys.back(room.code, room.role);
+  await resetGame(key);
+  await raiseFlag(key);
+  await sendMove(key, String(Date.now()), 0, 0);
+}
+
+// The window is closing or refreshing: don't end anything, just raise the "away" flag.
+// (Two createGame calls make the flag true; keepalive lets them finish while the page unloads.)
+export function markAway() {
+  const room = getRoom();
+  if (!room || room.status === "closed" || room.role === "spectator") return;
+  const key = roomKeys.away(room.code, room.role);
+  createGame(key, true).catch(() => {});
+  createGame(key, true).catch(() => {});
+}
+
+// The other side was away too long: remove the room from the server and close it here
+function endRoomBecauseAway(room, name) {
+  allRoomKeys(room).forEach((key) => resetGame(key).catch(() => {}));
+  closeRoom(room, name);
+}
+
+// "" = here, "away" = gone for less than AWAY_GRACE_MS (maybe refreshing), "gone" = too long
+async function awayState(room, role) {
+  if (!room.awaySince) room.awaySince = { X: 0, O: 0 };
+  if (!room.backStamp) room.backStamp = { X: null, O: null };
+  const name = getRoleName(room, role);
+  if (!room.players[role]) return "";
+
+  // A new stamp means that player refreshed and is back (even if we never saw the flag)
+  const cells = parseBoard(await getBoard(roomKeys.back(room.code, role)));
+  if (cells) {
+    const stamp = cells[0] || "";
+    if (room.backStamp[role] !== null && stamp && stamp !== room.backStamp[role]) setNotice(room, `${name} is back!`);
+    room.backStamp[role] = stamp;
+  } else if (room.backStamp[role] === null) {
+    room.backStamp[role] = ""; // nothing there yet: the first stamp we see later is a real "back"
+  }
+
+  if (!(await checkGame(roomKeys.away(room.code, role)))) {
+    room.awaySince[role] = 0;
+    return "";
+  }
+  if (!room.awaySince[role]) {
+    room.awaySince[role] = Date.now();
+    setNotice(room, `${name} disconnected. Waiting for them to come back…`, "error");
+  }
+  return Date.now() - room.awaySince[role] >= AWAY_GRACE_MS ? "gone" : "away";
+}
+
+// In a game: ends it when a player (or, for a spectator, either player) stayed away too long.
+// Returns true when the room was closed.
+async function checkPlayersAway(room) {
+  const roles = room.role === "spectator" ? ["X", "O"] : [otherRole(room.role)];
+  for (const role of roles) {
+    if ((await awayState(room, role)) === "gone") {
+      endRoomBecauseAway(room, getRoleName(room, role));
+      return true;
+    }
+  }
+  return false;
+}
+
+// LEAVE in the lobby / QUIT in the game: leave the room and go to the landing page
 export function exitToHome(page) {
   page.destroy(); // first, so this page doesn't show "Room closed" for its own leaving
   leaveRoom();
@@ -407,7 +488,14 @@ export function restartRound() {
 let syncToken = 0;
 let isOffline = false;
 
-export function startSync() {
+let backChecks = 0;
+
+let announceBack = false;
+
+// returning: true when the page was refreshed and you are back in a room
+export function startSync(returning = false) {
+  announceBack = returning;
+  backChecks = 3; // after a refresh: clear my own "away" flag (a few times, in case it arrives late)
   const token = ++syncToken;
   const tick = async () => {
     if (token !== syncToken) return;
@@ -432,6 +520,15 @@ async function syncOnce() {
   const room = getRoom();
   if (!room || room.status === "closed") return stopSync();
 
+  if (backChecks > 0 && room.role !== "spectator") {
+    backChecks--;
+    await resetGame(roomKeys.away(room.code, room.role));
+  }
+  if (announceBack && room.role !== "spectator") {
+    announceBack = false;
+    await stampBack(room);
+  }
+
   const before = JSON.stringify(room);
   if (room.status === "waiting") await syncLobby(room);
   else await syncGame(room);
@@ -442,7 +539,9 @@ async function syncLobby(room) {
   const bothJoined = await checkGame(room.code);
 
   if (room.role === "X") {
-    if (bothJoined) {
+    // Player 2 closed their window and didn't come back: treat it like leaving the lobby
+    const guestGone = room.players.O && (await awayState(room, "O")) === "gone";
+    if (bothJoined && !guestGone) {
       if (!room.players.O) {
         const names = parseBoard(await getBoard(roomKeys.names(room.code))) || [];
         if (!names[1]) return; // Player 2 is still writing their name
@@ -454,10 +553,13 @@ async function syncLobby(room) {
       // Player 2 left the lobby: open the room again for someone else
       setNotice(room, `${room.players.O.name} left the lobby. Waiting for another player…`, "error");
       room.players.O = null;
+      room.awaySince.O = 0;
       await resetGame(roomKeys.names(room.code));
       await resetGame(roomKeys.player(room.code, "O"));
+      await resetGame(roomKeys.away(room.code, "O"));
       await raiseFlag(roomKeys.names(room.code));
       await writeName(room.code, room.players.X.name, 0);
+      await resetGame(room.code); // still has 2 players when Player 2 never said goodbye
       await createGame(room.code);
     }
     await resolveSamePick(room);
@@ -467,6 +569,7 @@ async function syncLobby(room) {
   // Spectators: the room still exists as long as its names room exists.
   // (Player 2 may not have joined yet, so "2 players" can't be used here.)
   if (room.role === "spectator") {
+    if ((await awayState(room, "X")) === "gone") return endRoomBecauseAway(room, room.players.X.name);
     const names = parseBoard(await getBoard(roomKeys.names(room.code)));
     if (!names) {
       // Missing twice in a row = the host closed it (once can be the host reopening the room)
@@ -487,6 +590,7 @@ async function syncLobby(room) {
   }
 
   // Player 2: the room has 2 players until the host leaves
+  if ((await awayState(room, "X")) === "gone") return endRoomBecauseAway(room, room.players.X.name);
   if (!bothJoined) return closeRoom(room, room.players.X.name);
   await readPlayerState(room, "X");
   await resolveSamePick(room);
@@ -511,6 +615,7 @@ async function resolveSamePick(room) {
 }
 
 async function syncGame(room) {
+  if (await checkPlayersAway(room)) return;
   const boardKey = roomKeys.board(room.code, room.boardNo);
 
   if (!room.synced) {

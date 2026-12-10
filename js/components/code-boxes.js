@@ -1,7 +1,3 @@
-// code-boxes.js — the 5 boxes for the room code.
-// editable: true → the player types the code (Join a Room)
-// editable: false → shows a code (Create Room)
-
 import { ROOM_CODE_LENGTH, setFieldError } from "../utils/helpers.js";
 
 export class CodeBoxes {
@@ -39,7 +35,6 @@ export class CodeBoxes {
     this.container.append(...this.boxes);
   }
 
-  // Typing moves to the next box, Backspace to the previous one, paste fills all
   addTypingEvents(box, index) {
     box.addEventListener("input", () => {
       box.value = box.value.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
@@ -69,7 +64,6 @@ export class CodeBoxes {
     });
   }
 
-  // validation.js reads the first box; its value is the whole code
   get input() {
     const first = this.boxes[0];
     return { value: this.getValue(), closest: (selector) => first.closest(selector), focus: () => first.focus() };

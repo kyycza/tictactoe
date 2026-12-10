@@ -1,7 +1,3 @@
-// create-room-modal.js — Create Room pop-up with two steps:
-// 1. Your name → CREATE ROOM (the room is made on the server)
-// 2. Shows the 5-character room code → Copy room code / ENTER LOBBY
-
 import { ASSETS } from "../utils/characters.js";
 import { copyRoomCode, setStatusText, setupButton, setupIconButton } from "../utils/helpers.js";
 import { icon } from "../utils/icons.js";
@@ -30,11 +26,11 @@ export class CreateRoomModal {
   }
 
   initializeElements() {
-    // Step 1
+   
     this.nameField = new FormField({ label: "Your name", id: "playerName-createRoom", placeholder: "Enter your name", maxLength: 12 });
     this.createButton = document.createElement("button");
     this.message = document.createElement("p");
-    // Step 2
+  
     this.codeLabel = document.createElement("p");
     this.codeBoxes = new CodeBoxes("roomCode-createRoom", false);
     this.copyRow = document.createElement("div");
@@ -70,7 +66,6 @@ export class CreateRoomModal {
 
   showStepTwo() {
     this.codeBoxes.setValue(this.room.code);
-    // Step 2 closes only with ← (cancels the room) or ENTER LOBBY
     this.modal.setHead("CREATE ROOM", () => this.handleCancel(), false);
     this.modal.body.replaceChildren(this.codeLabel, this.codeBoxes.container, this.copyRow);
     this.modal.setActions(this.enterButton);

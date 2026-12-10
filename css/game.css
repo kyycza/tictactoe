@@ -1,8 +1,3 @@
-/* ============================================================
-   game.css — game room (GamePage, ids end in -game)
-   Turn pill, player cards, board, hover preview, winning line, scoreboard.
-   ============================================================ */
-
 #game-container { display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .turn-pill {
   padding: 8px 26px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: var(--shadow);
@@ -26,7 +21,7 @@
   border-radius: 999px; background: var(--status-badge); color: #FFFFFF; font-size: clamp(10px, 1.6vh, 12px); font-weight: 600;
   box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
 }
-/* The player whose turn it is glows and bounces */
+
 .game-card.is-active { opacity: 1; transform: translateY(-4px); box-shadow: 0 0 0 4px var(--role-color), 0 0 28px var(--role-color); }
 .game-card.is-active .character-image { animation: bounce 1.2s ease-in-out infinite; }
 @keyframes bounce { 50% { transform: translateY(-6px); } }
@@ -37,7 +32,7 @@
   cursor: not-allowed; overflow: hidden; transition: background 0.15s, transform 0.15s, opacity 0.2s;
 }
 .square.is-filled { background: var(--role-color); }
-/* Hover (only on your turn, only empty squares): your color + your faded character */
+
 .board.can-play .square:not(.is-filled) { cursor: pointer; }
 .board.can-play .square:not(.is-filled):hover {
   transform: scale(1.04); background: rgba(255, 255, 255, 0.55);

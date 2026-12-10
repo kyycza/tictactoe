@@ -104,8 +104,8 @@ function showOfflineBadge() {
 }
 
 // Create new game: "X" (new room), "O" (2nd player joined) or "[GAME ALREADY STARTED]"
-export function createGame(key) {
-  return callServer("createGame", { key });
+export function createGame(key, keepalive = false) {
+  return callServer("createGame", { key }, keepalive);
 }
 
 // Add a new move: the new board, or "[TAKEN]"

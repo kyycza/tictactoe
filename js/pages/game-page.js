@@ -11,6 +11,7 @@ import { GameBoard } from "../components/game-board.js";
 import { GamePlayerCard } from "../components/game-player-card.js";
 import { ResultModal } from "../components/result-modal.js";
 import { Scoreboard } from "../components/scoreboard.js";
+import { SpectatorResultModal } from "../components/spectator-result-modal.js";
 import { showToast } from "../components/toast.js";
 import { goTo } from "../main.js";
 
@@ -135,13 +136,9 @@ export class GamePage {
     this.turnPill.dataset.role = role;
   }
 
-  // Players get the result pop-up; spectators get a toast
+  // Players get the result pop-up (Play again / Quit); spectators get a winner pop-up
   updateResult(room) {
-    if (room.status === "finished" && this.isSpectator) {
-      if (this.announcedBoard !== room.boardNo) showToast(this.turnPill.textContent, "success");
-      this.announcedBoard = room.boardNo;
-      return;
-    }
+    if (this.isSpectator) return this.updateSpectatorResult(room);
     if (room.status === "finished") {
       if (!this.resultModal) {
         this.resultModal = new ResultModal(room, () => this.handlePlayAgain(), () => this.confirmQuit());
@@ -149,6 +146,20 @@ export class GamePage {
       } else {
         this.resultModal.update(room);
       }
+    } else if (this.resultModal) {
+      if (this.resultModal.isOpen()) this.resultModal.close();
+      this.resultModal = null;
+    }
+  }
+
+  // Shown once per finished round; closes by itself when the next round starts
+  updateSpectatorResult(room) {
+    if (room.status === "finished") {
+      if (this.announcedBoard === room.boardNo) return;
+      this.announcedBoard = room.boardNo;
+      this.resultModal = new SpectatorResultModal(room, () => this.confirmQuit());
+      const modal = this.resultModal;
+      setTimeout(() => this.resultModal === modal && modal.open(), 900); // show the winning line first
     } else if (this.resultModal) {
       if (this.resultModal.isOpen()) this.resultModal.close();
       this.resultModal = null;
@@ -179,6 +190,11 @@ export class GamePage {
         showToast("Round restarted.", "success");
       }),
     }).open();
+  }
+
+  // The browser's Back button: same as pressing QUIT (once, even if pressed twice)
+  confirmExit() {
+    if (!document.getElementById("quit-modal")) this.confirmQuit();
   }
 
   confirmQuit() {

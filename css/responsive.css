@@ -62,13 +62,9 @@
   .game-card.is-active { transform: none; }
   .board { gap: 8px; }
 
-  .modal-wrapper { max-width: 330px; }
-  .modal-card { padding: 20px 18px; }
-  .code-box { width: 46px; height: 54px; font-size: 26px; }
+  /* Pop-ups keep their size (popups.css); only the mascots go, so they don't stick out of a small window */
   .modal-mascot { display: none; }
-  #gameEnded-modal .modal-card, #roomClosed-modal .modal-card { min-height: 0; } /* no Sadness on phones */
   .mascot-top-right { display: block; height: 110px; right: 14px; top: -80px; }
-  .result-card .modal-title { font-size: 22px; }
 
   .score-side, .score-draws { padding: 8px 12px; }
   .scoreboard { grid-template-columns: 1fr auto 1fr; }

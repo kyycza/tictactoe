@@ -1,5 +1,3 @@
-// form-field.js — label + input (or any control) + error message under it
-
 import { setFieldError } from "../utils/helpers.js";
 
 export class FormField {

@@ -1,6 +1,3 @@
-// game-board.js — the 3×3 board. Squares are never disabled, so a wrong click
-// still reaches the page and shows a message (feedback for invalid moves).
-
 import { createCharacterImage } from "../utils/characters.js";
 import { createEmptyBoard } from "../utils/game-logic.js";
 import { getRoleName } from "../utils/room-store.js";
@@ -37,7 +34,6 @@ export class GameBoard {
     this.container.append(...this.squares);
   }
 
-  // canPlay: it's your turn → hover shows a faded preview of your character
   update(room, canPlay) {
     this.container.classList.toggle("can-play", canPlay);
     this.container.dataset.preview = canPlay ? room.role : "";
