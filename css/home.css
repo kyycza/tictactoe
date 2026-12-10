@@ -14,5 +14,5 @@
 #buttons-home { display: contents; }
 #buttons-home .btn-large { width: min(280px, 100%); min-width: 0; }
 
-#howToPlay-home { position: relative; top: -10px; }  /* How to Play: up */
+#pills-home { display: flex; justify-content: space-between; gap: 8px; align-self: stretch; position: relative; top: -10px; }  /* Spectate (left) + How to Play (right), as wide as the grid */
 #logo-home { transform: translateY(20px); }        /* logo: down */

@@ -38,7 +38,7 @@
 
   #home-container { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto; row-gap: 14px; }
   #logo-home .logo { height: min(220px, 26vh); }
-  #howToPlay-home { top: 0; }
+  #pills-home { top: 0; }
   #logo-home { transform: none; }
   #grid-home { align-items: center; }
   #grid-home .character-grid { --tile-size: min(88px, 10vh, 24vw); }

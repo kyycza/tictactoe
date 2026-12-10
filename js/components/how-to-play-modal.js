@@ -47,7 +47,7 @@ export class HowToPlayModal {
     });
 
     this.note.classList.add("steps-note");
-    this.note.textContent = "Note: If a room is already full, joining it lets you watch the game as a spectator.";
+    this.note.textContent = "Note: To watch a game, press Spectate and enter the room code.";
 
     setupButton(this.gotItButton, "GOT IT!", ["btn-primary", "btn-small"], () => this.modal.close());
   }

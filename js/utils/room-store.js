@@ -216,15 +216,7 @@ export async function createRoom(playerName) {
   return room;
 }
 
-// Before joining: does the room exist, and does it already have 2 players?
-export async function lookupRoom(roomCode) {
-  const code = roomCode.trim().toUpperCase();
-  const names = parseBoard(await getBoard(roomKeys.names(code)));
-  if (!names) return { exists: false, full: false };
-  return { exists: true, full: await checkGame(code) };
-}
-
-// asSpectator: true to only watch (no name needed). If you ask to play but the
+// asSpectator: true for the Spectate pop-up (no name needed). If you ask to play but the
 // room is already full, you join as a spectator instead. Returns the new room
 // (check room.role to see which one you got).
 export async function joinRoom(roomCode, playerName, asSpectator) {
