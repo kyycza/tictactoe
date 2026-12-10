@@ -1,7 +1,4 @@
-// scoreboard.js — the bar at the bottom: Player 1 | Draws | Player 2.
-// The half of the player whose turn it is stays bright; the other fades.
-
-import { getRoleName } from "../utils/room-store.js";
+import { getRoleName } from "../services/game-controller.js";
 
 export class Scoreboard {
   constructor() {
@@ -12,11 +9,26 @@ export class Scoreboard {
 
   initializeElements() {
     this.container = document.createElement("div");
-    this.sides = { X: document.createElement("div"), O: document.createElement("div") };
-    this.nameGroups = { X: document.createElement("span"), O: document.createElement("span") };
-    this.names = { X: document.createElement("span"), O: document.createElement("span") };
-    this.youBadges = { X: document.createElement("span"), O: document.createElement("span") };
-    this.scores = { X: document.createElement("strong"), O: document.createElement("strong") };
+    this.sides = {
+      X: document.createElement("div"),
+      O: document.createElement("div"),
+    };
+    this.nameGroups = {
+      X: document.createElement("span"),
+      O: document.createElement("span"),
+    };
+    this.names = {
+      X: document.createElement("span"),
+      O: document.createElement("span"),
+    };
+    this.youBadges = {
+      X: document.createElement("span"),
+      O: document.createElement("span"),
+    };
+    this.scores = {
+      X: document.createElement("strong"),
+      O: document.createElement("strong"),
+    };
     this.drawSection = document.createElement("div");
     this.drawLabel = document.createElement("span");
     this.drawScore = document.createElement("strong");
@@ -53,7 +65,8 @@ export class Scoreboard {
       this.names[role].textContent = getRoleName(room, role);
       this.youBadges[role].hidden = room.role !== role;
       this.scores[role].textContent = room.scores[role];
-      const isDim = room.status === "playing" && room.synced && room.turn !== role;
+      const isDim =
+        room.status === "playing" && room.synced && room.turn !== role;
       this.sides[role].classList.toggle("is-dim", isDim);
     }
     this.drawScore.textContent = room.scores.draw;

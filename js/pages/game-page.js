@@ -1,11 +1,8 @@
-// game-page.js — the game room: round, turn pill, the two players,
-// the board, Restart round, Quit and the scoreboard
-
 import { applyPlayerColors } from "../utils/characters.js";
 import { isBoardEmpty } from "../utils/game-logic.js";
 import { setStatusText, setupIconButton, setupRoomChip, tryAction } from "../utils/helpers.js";
 import { icon } from "../utils/icons.js";
-import { exitToHome, getRoleName, getRoom, leaveRoom, makeMove, requestRematch, restartRound, showNewNotice, watchRoom } from "../utils/room-store.js";
+import { exitToHome, getRoleName, getRoom, leaveRoom, makeMove, requestRematch, restartRound, showNewNotice, watchRoom } from "../services/game-controller.js";
 import { ConfirmModal, finalScoreDetails, showRoomEnded } from "../components/confirm-modal.js";
 import { GameBoard } from "../components/game-board.js";
 import { GamePlayerCard } from "../components/game-player-card.js";
@@ -28,7 +25,6 @@ export class GamePage {
     this.appendElements();
   }
 
-  // Step 1: Create and initialize variables
   initializeElements() {
     this.container = document.createElement("main");
     this.topBar = document.createElement("div");
@@ -46,7 +42,6 @@ export class GamePage {
     this.scoreboard = new Scoreboard();
   }
 
-  // Step 2: Set attributes and properties for elements
   setAttributes() {
     this.container.id = "game-container";
     this.container.classList.add("screen");
@@ -74,7 +69,6 @@ export class GamePage {
     this.watchingChip.append(icon("eye"), "You're watching");
   }
 
-  // Step 3: Append elements to build the DOM structure
   appendElements() {
     this.topBar.append(this.quitButton, this.roundPill, this.roomChip);
     this.boardFrame.append(this.board.container);
@@ -82,7 +76,6 @@ export class GamePage {
     this.container.append(this.topBar, this.turnPill, this.middle, this.isSpectator ? this.watchingChip : this.restartButton, this.scoreboard.container);
   }
 
-  // Render the component to a target element
   render(target) {
     const parent = document.getElementById(target);
     if (!parent) return console.error("Target element not found");
@@ -96,7 +89,6 @@ export class GamePage {
     this.stopWatching = null;
   }
 
-  // Runs every time the room changes (this window or the other player)
   update(room) {
     if (!room || room.status === "closed") return this.showGameEnded(room);
     if (room.status === "waiting") return goTo("lobby");
@@ -136,13 +128,12 @@ export class GamePage {
     this.turnPill.dataset.role = role;
   }
 
-  // Players get the result pop-up (Play again / Quit); spectators get a winner pop-up
   updateResult(room) {
     if (this.isSpectator) return this.updateSpectatorResult(room);
     if (room.status === "finished") {
       if (!this.resultModal) {
         this.resultModal = new ResultModal(room, () => this.handlePlayAgain(), () => this.confirmQuit());
-        setTimeout(() => this.resultModal && this.resultModal.open(), 900); // show the winning line first
+        setTimeout(() => this.resultModal && this.resultModal.open(), 900);
       } else {
         this.resultModal.update(room);
       }
@@ -152,21 +143,19 @@ export class GamePage {
     }
   }
 
-  // Shown once per finished round; closes by itself when the next round starts
   updateSpectatorResult(room) {
     if (room.status === "finished") {
       if (this.announcedBoard === room.boardNo) return;
       this.announcedBoard = room.boardNo;
       this.resultModal = new SpectatorResultModal(room, () => this.confirmQuit());
       const modal = this.resultModal;
-      setTimeout(() => this.resultModal === modal && modal.open(), 900); // show the winning line first
+      setTimeout(() => this.resultModal === modal && modal.open(), 900);
     } else if (this.resultModal) {
       if (this.resultModal.isOpen()) this.resultModal.close();
       this.resultModal = null;
     }
   }
 
-  // A wrong click shows why in a toast and shakes the square
   handleSquareClick(index) {
     tryAction(() => makeMove(index), () => this.board.shake(index));
   }
@@ -192,7 +181,6 @@ export class GamePage {
     }).open();
   }
 
-  // The browser's Back button: same as pressing QUIT (once, even if pressed twice)
   confirmExit() {
     if (!document.getElementById("quit-modal")) this.confirmQuit();
   }
@@ -211,15 +199,13 @@ export class GamePage {
     }).open();
   }
 
-  // A player quit on purpose: end the game on the server, but show the final score first
   leaveWithFinalScore() {
     const room = this.room;
-    this.destroy(); // stop watching first, so this page doesn't show "Game ended" for its own quitting
+    this.destroy();
     leaveRoom();
     showRoomEnded("gameLeft-modal", "GAME ENDED", "You left the game, so the game has ended.", finalScoreDetails(room));
   }
 
-  // The other player quit or closed their window
   showGameEnded(room) {
     this.destroy();
     const who = room && room.leftBy ? room.leftBy : "A player";

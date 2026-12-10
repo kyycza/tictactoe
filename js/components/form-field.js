@@ -37,6 +37,10 @@ export class FormField {
   }
 
   appendElements() {
-    this.container.append(this.label, this.input || this.options.control, this.error);
+    this.container.append(
+      this.label,
+      this.input || this.options.control,
+      this.error,
+    );
   }
 }

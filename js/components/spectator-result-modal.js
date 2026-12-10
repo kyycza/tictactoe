@@ -1,12 +1,6 @@
-// spectator-result-modal.js — the round result pop-up for someone who is only watching:
-// "CZA WINS!" or "IT'S A DRAW." with both characters (the loser is dimmed), the round
-// and the score. No mascot: a spectator isn't the winner or the loser, so no mood to show.
-// KEEP WATCHING closes it, LEAVE asks to stop watching; it also closes by itself when
-// the next round starts.
-
 import { createCharacterImage } from "../utils/characters.js";
 import { setupButton } from "../utils/helpers.js";
-import { getRoleName } from "../utils/room-store.js";
+import { getRoleName } from "../services/game-controller.js";
 import { Modal } from "./modal.js";
 
 export class SpectatorResultModal {
@@ -15,8 +9,10 @@ export class SpectatorResultModal {
     const isDraw = room.winner === "draw";
     this.modal = new Modal({
       id: "spectatorResult-modal",
-      title: isDraw ? "IT'S A DRAW." : `${getRoleName(room, room.winner).toUpperCase()} WINS!`,
-      showClose: false, // KEEP WATCHING already closes it (Esc and a click outside work too)
+      title: isDraw
+        ? "IT'S A DRAW."
+        : `${getRoleName(room, room.winner).toUpperCase()} WINS!`,
+      showClose: false,
     });
     this.initializeElements();
     this.setAttributes();
@@ -36,8 +32,12 @@ export class SpectatorResultModal {
     this.pictures.classList.add("result-pictures");
     this.message.classList.add("modal-message", "result-message");
     this.score.classList.add("result-status");
-    setupButton(this.leaveButton, "LEAVE", ["btn-secondary"], () => this.onLeave());
-    setupButton(this.closeButton, "KEEP WATCHING", ["btn-primary"], () => this.modal.close());
+    setupButton(this.leaveButton, "LEAVE", ["btn-secondary"], () =>
+      this.onLeave(),
+    );
+    setupButton(this.closeButton, "KEEP WATCHING", ["btn-primary"], () =>
+      this.modal.close(),
+    );
   }
 
   appendElements(room, isDraw) {
@@ -57,7 +57,7 @@ export class SpectatorResultModal {
   }
 
   open() {
-    this.modal.open(true); // stays behind a pop-up that is already open
+    this.modal.open(true);
   }
 
   close() {

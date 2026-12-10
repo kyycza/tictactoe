@@ -1,112 +1,290 @@
-/* ============================================================
-   responsive.css — tablets and phones
-   The default media queries (768px, 480px, 360px), in one place.
-   Loaded last so these rules win over the desktop rules in the other files.
-   ============================================================ */
-
-/* For screens smaller than 768px (tablets and smaller screens)
-   Tablets keep the desktop layout; it only gets smaller. */
-
 @media (max-width: 768px) {
-  .screen { padding: 20px 18px; }
-  .title-pill { padding: 8px 26px; font-size: 14px; }
-  .btn-large { min-height: 48px; min-width: 0; font-size: 15px; }
-  #start-lobby { width: min(280px, 100%); }
-  .lobby-card { padding: 8px; }
-  .player-name, .scoreboard { font-size: 12px; }
-  .score-side { padding: 9px 14px; }
+  .screen {
+    padding: 20px 18px;
+  }
+  .title-pill {
+    padding: 8px 26px;
+    font-size: 14px;
+  }
+  .btn-large {
+    min-height: 48px;
+    min-width: 0;
+    font-size: 15px;
+  }
+  #start-lobby {
+    width: min(280px, 100%);
+  }
+  .lobby-card {
+    padding: 8px;
+  }
+  .player-name,
+  .scoreboard {
+    font-size: 12px;
+  }
+  .score-side {
+    padding: 9px 14px;
+  }
 
-  /* Smaller mascots so they still fit beside the pop-up */
-  .mascot-left { height: 170px; left: -71px; }
-  #result-modal .mascot-left[src*="win"] { height: 230px; left: -144px; }
-  #result-modal .mascot-left[src*="losestreak"] { height: 160px; left: -113px; }
-  .mascot-right { height: 165px; right: -95px; }
-  #joinRoom-modal .mascot-right { height: 170px; right: -90px; }
-  .mascot-top-right { height: 140px; top: -100px; }
-  .mascot-bottom-left { height: 115px; left: -28px; bottom: -12px; }
+  .mascot-left {
+    height: 170px;
+    left: -71px;
+  }
+  #result-modal .mascot-left[src*="win"] {
+    height: 230px;
+    left: -144px;
+  }
+  #result-modal .mascot-left[src*="losestreak"] {
+    height: 160px;
+    left: -113px;
+  }
+  .mascot-right {
+    height: 165px;
+    right: -95px;
+  }
+  #joinRoom-modal .mascot-right {
+    height: 170px;
+    right: -90px;
+  }
+  .mascot-top-right {
+    height: 140px;
+    top: -100px;
+  }
+  .mascot-bottom-left {
+    height: 115px;
+    left: -28px;
+    bottom: -12px;
+  }
 }
 
-/* For screens smaller than 480px (smartphones)
-   Phones stack everything in one column. Tall, narrow windows up to 768px
-   (taller than 3:2, e.g. a 500×976 window) use it too; iPads (3:4) don't. */
 @media (max-width: 480px), (max-width: 768px) and (max-aspect-ratio: 2/3) {
-  :root { --tile-size: min(84px, 10vh, 24vw); --board-size: min(340px, 90vw, 44vh); }
-  .screen { padding: 12px 10px; }
-  .btn-glass span, .room-chip span { display: none; }
-  .btn-glass { padding: 4px 10px; }
-  .title-pill { padding: 7px 16px; font-size: 13px; }
+  :root {
+    --tile-size: min(84px, 10vh, 24vw);
+    --board-size: min(340px, 90vw, 44vh);
+  }
+  .screen {
+    padding: 12px 10px;
+  }
+  .btn-glass span,
+  .room-chip span {
+    display: none;
+  }
+  .btn-glass {
+    padding: 4px 10px;
+  }
+  .title-pill {
+    padding: 7px 16px;
+    font-size: 13px;
+  }
 
-  #home-container { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto; row-gap: 14px; }
-  #logo-home .logo { height: min(220px, 26vh); }
-  #pills-home { top: 0; }
-  #logo-home { transform: none; }
-  #grid-home { align-items: center; }
-  #grid-home .character-grid { --tile-size: min(88px, 10vh, 24vw); }
-  #buttons-home .btn-large { width: min(300px, 100%); }
+  #home-container {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto auto;
+    row-gap: 14px;
+  }
+  #logo-home .logo {
+    height: min(220px, 26vh);
+  }
+  #pills-home {
+    top: 0;
+  }
+  #logo-home {
+    transform: none;
+  }
+  #grid-home {
+    align-items: center;
+  }
+  #grid-home .character-grid {
+    --tile-size: min(88px, 10vh, 24vw);
+  }
+  #buttons-home .btn-large {
+    width: min(300px, 100%);
+  }
 
-  /* Lobby and game: both cards on top, the grid / board below */
-  .lobby-middle, .game-middle { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: 12px; width: 100%; }
-  .game-middle { gap: 10px; }
-  .lobby-middle > .grid-frame, .game-middle > .grid-frame { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
-  .game-middle > .grid-frame { padding: 10px; }
-  .lobby-card { display: grid; grid-template-columns: 56px 1fr; grid-template-rows: auto auto auto; column-gap: 8px; text-align: left; align-items: center; }
-  .picture-box { grid-row: 1 / 4; margin: 0; padding: 5px; }
-  .name-row { justify-content: flex-start; }
-  .player-label { margin: 0; }
-  #start-lobby { min-height: 46px; }
+  .lobby-middle,
+  .game-middle {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 12px;
+    width: 100%;
+  }
+  .game-middle {
+    gap: 10px;
+  }
+  .lobby-middle > .grid-frame,
+  .game-middle > .grid-frame {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+  }
+  .game-middle > .grid-frame {
+    padding: 10px;
+  }
+  .lobby-card {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    grid-template-rows: auto auto auto;
+    column-gap: 8px;
+    text-align: left;
+    align-items: center;
+  }
+  .picture-box {
+    grid-row: 1 / 4;
+    margin: 0;
+    padding: 5px;
+  }
+  .name-row {
+    justify-content: flex-start;
+  }
+  .player-label {
+    margin: 0;
+  }
+  #start-lobby {
+    min-height: 46px;
+  }
 
-  .game-middle > .game-card:first-child, .game-middle > .game-card:last-child { justify-self: stretch; }
-  .game-card { width: auto; display: flex; }
-  .game-card-picture { flex: 1; aspect-ratio: auto; height: 70px; flex-direction: row; justify-content: space-between; }
-  .game-card-picture .character-image { flex: none; width: 56px; }
-  .game-card.is-active { transform: none; }
-  .board { gap: 8px; }
+  .game-middle > .game-card:first-child,
+  .game-middle > .game-card:last-child {
+    justify-self: stretch;
+  }
+  .game-card {
+    width: auto;
+    display: flex;
+  }
+  .game-card-picture {
+    flex: 1;
+    aspect-ratio: auto;
+    height: 70px;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+  .game-card-picture .character-image {
+    flex: none;
+    width: 56px;
+  }
+  .game-card.is-active {
+    transform: none;
+  }
+  .board {
+    gap: 8px;
+  }
 
-  /* Pop-ups keep their size (popups.css); only the mascots go, so they don't stick out of a small window */
-  .modal-mascot { display: none; }
-  .mascot-top-right { display: block; height: 110px; right: 14px; top: -80px; }
+  .modal-mascot {
+    display: none;
+  }
+  .mascot-top-right {
+    display: block;
+    height: 110px;
+    right: 14px;
+    top: -80px;
+  }
 
-  .score-side, .score-draws { padding: 8px 12px; }
-  .scoreboard { grid-template-columns: 1fr auto 1fr; }
-  .turn-pill { font-size: 14px; padding: 6px 18px; }
-  .hint { font-size: 13px; }
-  #offline-badge { font-size: 10px; }
+  .score-side,
+  .score-draws {
+    padding: 8px 12px;
+  }
+  .scoreboard {
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .turn-pill {
+    font-size: 14px;
+    padding: 6px 18px;
+  }
+  .hint {
+    font-size: 13px;
+  }
+  #offline-badge {
+    font-size: 10px;
+  }
 }
 
-/* For very small screens (portrait mobile) */
 @media (max-width: 360px) {
-  :root { --tile-size: min(76px, 10vh, 23vw); }
-  .code-boxes { gap: 5px; }
-  .code-box { width: 40px; height: 48px; font-size: 22px; }
-  .lobby-card { grid-template-columns: 48px 1fr; padding: 7px; }
-  .player-name { font-size: 11px; }
-  .score-draws span { display: none; }
-  .modal-actions { flex-direction: column-reverse; align-items: stretch; }
-  .modal-actions .btn { max-width: none; }
+  :root {
+    --tile-size: min(76px, 10vh, 23vw);
+  }
+  .code-boxes {
+    gap: 5px;
+  }
+  .code-box {
+    width: 40px;
+    height: 48px;
+    font-size: 22px;
+  }
+  .lobby-card {
+    grid-template-columns: 48px 1fr;
+    padding: 7px;
+  }
+  .player-name {
+    font-size: 11px;
+  }
+  .score-draws span {
+    display: none;
+  }
+  .modal-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .modal-actions .btn {
+    max-width: none;
+  }
 }
 
-
-/* For short screens (phones held sideways, very short windows)
-   Pills, gaps and padding get thinner, and the board and character tiles
-   are sized from the window height, so nothing overlaps. */
 @media (max-height: 520px) {
   :root {
     --board-size: min(430px, 50vw, calc(100vh - 170px));
     --tile-size: min(120px, 10vw, calc((100vh - 190px) / 3));
-        --lobby-card-width: max(90px, min(160px, 17vw, calc((100vh - 185px) * 0.95)));
+    --lobby-card-width: max(
+      90px,
+      min(160px, 17vw, calc((100vh - 185px) * 0.95))
+    );
     --game-card-width: max(100px, min(150px, 40vh, 22vw));
   }
-  .screen { padding: 8px 16px; }
-  #lobby-container, #game-container { gap: 6px; }
-  .title-pill { padding: 5px 24px; font-size: 13px; }
-  .btn-glass, .room-chip { min-height: 26px; padding: 3px 12px; font-size: 11px; }
-  .turn-pill { padding: 4px 18px; font-size: 13px; }
-  .grid-frame { padding: 8px; }
-  .character-grid, .board { gap: 6px; }
-  .btn-large { min-height: 36px; font-size: 14px; }
-  .btn-outline { min-height: 24px; }
-  .game-card-picture { padding: 4px; }
-  .status-badge { padding: 2px 6px; font-size: clamp(9px, 3vh, 10px); }
-  .score-side, .score-draws { padding: 5px 16px; }
-  .hint { font-size: 12px; }
+  .screen {
+    padding: 8px 16px;
+  }
+  #lobby-container,
+  #game-container {
+    gap: 6px;
+  }
+  .title-pill {
+    padding: 5px 24px;
+    font-size: 13px;
+  }
+  .btn-glass,
+  .room-chip {
+    min-height: 26px;
+    padding: 3px 12px;
+    font-size: 11px;
+  }
+  .turn-pill {
+    padding: 4px 18px;
+    font-size: 13px;
+  }
+  .grid-frame {
+    padding: 8px;
+  }
+  .character-grid,
+  .board {
+    gap: 6px;
+  }
+  .btn-large {
+    min-height: 36px;
+    font-size: 14px;
+  }
+  .btn-outline {
+    min-height: 24px;
+  }
+  .game-card-picture {
+    padding: 4px;
+  }
+  .status-badge {
+    padding: 2px 6px;
+    font-size: clamp(9px, 3vh, 10px);
+  }
+  .score-side,
+  .score-draws {
+    padding: 5px 16px;
+  }
+  .hint {
+    font-size: 12px;
+  }
 }

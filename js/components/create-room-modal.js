@@ -1,8 +1,13 @@
 import { ASSETS } from "../utils/characters.js";
-import { copyRoomCode, setStatusText, setupButton, setupIconButton } from "../utils/helpers.js";
+import {
+  copyRoomCode,
+  setStatusText,
+  setupButton,
+  setupIconButton,
+} from "../utils/helpers.js";
 import { icon } from "../utils/icons.js";
-import { createRoom, leaveRoom } from "../utils/room-store.js";
-import { clearCurrentSeat } from "../utils/storage.js";
+import { createRoom, leaveRoom } from "../services/game-controller.js";
+import { clearCurrentSeat } from "../services/storage.js";
 import { checkPlayerName, validateInput } from "../utils/validation.js";
 import { CodeBoxes } from "./code-boxes.js";
 import { FormField } from "./form-field.js";
@@ -26,11 +31,15 @@ export class CreateRoomModal {
   }
 
   initializeElements() {
-   
-    this.nameField = new FormField({ label: "Your name", id: "playerName-createRoom", placeholder: "Enter your name", maxLength: 12 });
+    this.nameField = new FormField({
+      label: "Your name",
+      id: "playerName-createRoom",
+      placeholder: "Enter your name",
+      maxLength: 12,
+    });
     this.createButton = document.createElement("button");
     this.message = document.createElement("p");
-  
+
     this.codeLabel = document.createElement("p");
     this.codeBoxes = new CodeBoxes("roomCode-createRoom", false);
     this.copyRow = document.createElement("div");
@@ -42,14 +51,30 @@ export class CreateRoomModal {
     this.nameField.input.addEventListener("keydown", (event) => {
       if (event.key === "Enter") this.handleCreate();
     });
-    setupButton(this.createButton, "CREATE ROOM", ["btn-primary", "btn-block"], () => this.handleCreate());
+    setupButton(
+      this.createButton,
+      "CREATE ROOM",
+      ["btn-primary", "btn-block"],
+      () => this.handleCreate(),
+    );
     this.message.classList.add("form-message");
 
     this.codeLabel.classList.add("field-label");
     this.codeLabel.textContent = "Room code";
     this.copyRow.classList.add("copy-row");
-    setupIconButton(this.copyButton, "copy", "Copy room code", ["btn-chip"], () => copyRoomCode(this.room.code));
-    setupButton(this.enterButton, "ENTER LOBBY", ["btn-primary", "btn-block"], () => this.handleEnterLobby());
+    setupIconButton(
+      this.copyButton,
+      "copy",
+      "Copy room code",
+      ["btn-chip"],
+      () => copyRoomCode(this.room.code),
+    );
+    setupButton(
+      this.enterButton,
+      "ENTER LOBBY",
+      ["btn-primary", "btn-block"],
+      () => this.handleEnterLobby(),
+    );
     this.enterButton.append(icon("arrowRight"));
   }
 
@@ -67,13 +92,18 @@ export class CreateRoomModal {
   showStepTwo() {
     this.codeBoxes.setValue(this.room.code);
     this.modal.setHead("CREATE ROOM", () => this.handleCancel(), false);
-    this.modal.body.replaceChildren(this.codeLabel, this.codeBoxes.container, this.copyRow);
+    this.modal.body.replaceChildren(
+      this.codeLabel,
+      this.codeBoxes.container,
+      this.copyRow,
+    );
     this.modal.setActions(this.enterButton);
     this.modal.card.focus({ preventScroll: true });
   }
 
   async handleCreate() {
-    if (!validateInput(this.nameField.input, checkPlayerName)) return this.nameField.input.focus();
+    if (!validateInput(this.nameField.input, checkPlayerName))
+      return this.nameField.input.focus();
     const name = this.nameField.input.value.trim();
 
     this.createButton.disabled = true;

@@ -1,11 +1,3 @@
-// modal.js — the pop-up card used by every pop-up in the game.
-// options: {
-//   id, title, mascot (image path), mascotPosition ("top-right", "right",
-//   "left", "bottom-left"), dismissible (Esc / outside click / × closes it),
-//   onBack (shows a ← arrow before the title), onClose,
-//   showClose (false hides the ×), mascotBehind (true puts the mascot behind the card)
-// }
-
 import { createImage, setupIconOnlyButton } from "../utils/helpers.js";
 
 export class Modal {
@@ -30,7 +22,9 @@ export class Modal {
     this.closeButton = document.createElement("button");
     this.body = document.createElement("div");
     this.actions = document.createElement("div");
-    this.mascot = this.options.mascot ? createImage(this.options.mascot, "", "modal-mascot") : null;
+    this.mascot = this.options.mascot
+      ? createImage(this.options.mascot, "", "modal-mascot")
+      : null;
   }
 
   setAttributes() {
@@ -42,8 +36,13 @@ export class Modal {
 
     this.wrapper.classList.add("modal-wrapper");
     if (this.mascot) {
-      this.mascot.classList.add(`mascot-${this.options.mascotPosition || "top-right"}`);
-      this.mascot.classList.toggle("mascot-behind", Boolean(this.options.mascotBehind));
+      this.mascot.classList.add(
+        `mascot-${this.options.mascotPosition || "top-right"}`,
+      );
+      this.mascot.classList.toggle(
+        "mascot-behind",
+        Boolean(this.options.mascotBehind),
+      );
     }
 
     this.card.classList.add("modal-card");
@@ -55,7 +54,9 @@ export class Modal {
     this.title.classList.add("modal-title");
     this.title.textContent = this.options.title;
 
-    setupIconOnlyButton(this.backButton, "arrowLeft", "Back", () => this.options.onBack());
+    setupIconOnlyButton(this.backButton, "arrowLeft", "Back", () =>
+      this.options.onBack(),
+    );
     setupIconOnlyButton(this.closeButton, "close", "Close", () => this.close());
 
     this.body.classList.add("modal-body");
@@ -70,7 +71,6 @@ export class Modal {
     this.overlay.append(this.wrapper);
   }
 
-  // Used by pop-ups with two steps (Create Room)
   setHead(title, onBack, dismissible) {
     this.options.title = title;
     this.options.onBack = onBack;
@@ -83,7 +83,12 @@ export class Modal {
     this.head.replaceChildren();
     if (this.options.onBack) this.head.append(this.backButton);
     this.head.append(this.title);
-    if (this.dismissible && !this.options.onBack && this.options.showClose !== false) this.head.append(this.closeButton);
+    if (
+      this.dismissible &&
+      !this.options.onBack &&
+      this.options.showClose !== false
+    )
+      this.head.append(this.closeButton);
   }
 
   setActions(...buttons) {
@@ -94,14 +99,12 @@ export class Modal {
     return this.overlay.isConnected;
   }
 
-  // behind: true puts it under a pop-up that is already open
   open(behind = false) {
     const openPopup = document.querySelector(".overlay");
     if (behind && openPopup) openPopup.before(this.overlay);
     else document.body.append(this.overlay);
     document.addEventListener("keydown", this.handleKey);
-    // Focus the first empty field; otherwise the card itself, so no button
-    // (like QUIT) looks pre-selected
+
     const firstInput = this.body.querySelector("input:not([readonly])");
     if (firstInput) firstInput.focus();
     else this.card.focus({ preventScroll: true });

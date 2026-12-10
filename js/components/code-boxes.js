@@ -11,7 +11,9 @@ export class CodeBoxes {
 
   initializeElements() {
     this.container = document.createElement("div");
-    this.boxes = Array.from({ length: ROOM_CODE_LENGTH }, () => document.createElement("input"));
+    this.boxes = Array.from({ length: ROOM_CODE_LENGTH }, () =>
+      document.createElement("input"),
+    );
   }
 
   setAttributes() {
@@ -39,16 +41,22 @@ export class CodeBoxes {
     box.addEventListener("input", () => {
       box.value = box.value.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
       setFieldError(this.boxes[0], "");
-      if (box.value && index < this.boxes.length - 1) this.boxes[index + 1].focus();
+      if (box.value && index < this.boxes.length - 1)
+        this.boxes[index + 1].focus();
     });
     box.addEventListener("keydown", (event) => {
-      if (event.key === "Backspace" && !box.value && index > 0) this.boxes[index - 1].focus();
+      if (event.key === "Backspace" && !box.value && index > 0)
+        this.boxes[index - 1].focus();
       if (event.key === "ArrowLeft" && index > 0) this.boxes[index - 1].focus();
-      if (event.key === "ArrowRight" && index < this.boxes.length - 1) this.boxes[index + 1].focus();
+      if (event.key === "ArrowRight" && index < this.boxes.length - 1)
+        this.boxes[index + 1].focus();
     });
     box.addEventListener("paste", (event) => {
       event.preventDefault();
-      const text = event.clipboardData.getData("text").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+      const text = event.clipboardData
+        .getData("text")
+        .replace(/[^A-Za-z0-9]/g, "")
+        .toUpperCase();
       this.setValue(text);
       this.boxes[Math.min(text.length, this.boxes.length) - 1 || 0].focus();
     });
@@ -66,6 +74,10 @@ export class CodeBoxes {
 
   get input() {
     const first = this.boxes[0];
-    return { value: this.getValue(), closest: (selector) => first.closest(selector), focus: () => first.focus() };
+    return {
+      value: this.getValue(),
+      closest: (selector) => first.closest(selector),
+      focus: () => first.focus(),
+    };
   }
 }

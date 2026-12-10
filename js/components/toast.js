@@ -1,6 +1,3 @@
-// toast.js — small message at the top of the screen (used instead of alert)
-// type: "success" (green bar: it worked / good news) or "error" (red bar: blocked / bad news)
-
 class Toast {
   constructor(text, type) {
     this.text = text;

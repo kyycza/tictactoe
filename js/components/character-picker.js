@@ -12,7 +12,9 @@ export class CharacterPicker {
 
   initializeElements() {
     this.container = document.createElement("div");
-    this.tiles = CHARACTERS.map(() => document.createElement(this.onPick ? "button" : "div"));
+    this.tiles = CHARACTERS.map(() =>
+      document.createElement(this.onPick ? "button" : "div"),
+    );
     this.locks = CHARACTERS.map(() => document.createElement("span"));
   }
 
@@ -38,7 +40,10 @@ export class CharacterPicker {
 
   appendElements() {
     CHARACTERS.forEach((character, index) => {
-      this.tiles[index].append(createCharacterImage(character.id), this.locks[index]);
+      this.tiles[index].append(
+        createCharacterImage(character.id),
+        this.locks[index],
+      );
     });
     this.container.append(...this.tiles);
   }

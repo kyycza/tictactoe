@@ -1,75 +1,249 @@
-/* ============================================================
-   popups.css — every pop-up (Modal and the classes that use it)
-   The overlay and card, mascot positions, How to Play and the result pop-up.
-   ============================================================ */
-
-/* ---------- Pop-ups ---------- */
 .overlay {
-  position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
-  padding: 16px; background: rgba(20, 12, 60, 0.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(20, 12, 60, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   animation: fade-in 0.2s ease-out;
 }
-@keyframes fade-in { from { opacity: 0; } }
-.modal-wrapper { position: relative; width: min(380px, 100%); }  /* the same size in every window; only a screen narrower than the pop-up shrinks it */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.modal-wrapper {
+  position: relative;
+  width: min(380px, 100%);
+}
 .modal-card {
-  position: relative; z-index: 1; max-height: 92vh; overflow-y: auto; padding: 24px 26px;
-  border-radius: 10px; background: var(--popup-card); box-shadow: var(--shadow); animation: pop-in 0.25s ease-out;
+  position: relative;
+  z-index: 1;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 24px 26px;
+  border-radius: 10px;
+  background: var(--popup-card);
+  box-shadow: var(--shadow);
+  animation: pop-in 0.25s ease-out;
 }
-@keyframes pop-in { from { transform: translateY(14px) scale(0.97); opacity: 0; } }
-.modal-card:focus { outline: none; }
-.modal-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-.modal-title { flex: 1; color: var(--popup-title); font-size: 20px; font-weight: 700; }
+
+@keyframes pop-in {
+  from {
+    transform: translateY(14px) scale(0.97);
+    opacity: 0;
+  }
+}
+.modal-card:focus {
+  outline: none;
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.modal-title {
+  flex: 1;
+  color: var(--popup-title);
+  font-size: 20px;
+  font-weight: 700;
+}
 .modal-icon-button {
-  width: 32px; height: 32px; display: grid; place-items: center; flex: none;
-  border: none; border-radius: 50%; background: none; color: var(--text-dark); cursor: pointer;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-dark);
+  cursor: pointer;
 }
-.modal-icon-button:hover { background: rgba(255, 255, 255, 0.5); }
-.modal-icon-button .icon { width: 22px; height: 22px; }
-.modal-message { margin: 0 0 4px; font-size: 15px; line-height: 1.5; }
-/* Extra lines under the message, e.g. the final score on Game ended */
-.modal-details { margin-top: 12px; padding: 10px 14px; border-radius: 8px; background: rgba(255, 255, 255, 0.55); text-align: center; }
-.modal-details p:first-child { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--popup-title); }
-.modal-details p:nth-child(2) { margin: 2px 0; font-size: 18px; font-weight: 700; }
-.modal-details p:nth-child(3) { font-size: 13px; }
-.modal-actions { display: flex; justify-content: center; gap: 14px; margin-top: 18px; }
-.modal-actions .btn { flex: 1; max-width: 200px; }
+.modal-icon-button:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+.modal-icon-button .icon {
+  width: 22px;
+  height: 22px;
+}
+.modal-message {
+  margin: 0 0 4px;
+  font-size: 15px;
+  line-height: 1.5;
+}
 
-/* Mascots: in front (Win, Lose again, Draw, How to play) overlap only the
-   card's edge; .mascot-behind (Create, Join, Lose, Game ended, Room closed)
-   peeks out from behind the card. */
-.modal-mascot { position: absolute; z-index: 2; width: auto; pointer-events: none; }
-.modal-mascot.mascot-behind { z-index: 0; }
-.mascot-top-right { height: 180px; right: 14px; top: -128px; }
-.mascot-right { height: 230px; right: -132px; top: 50%; transform: translateY(-50%); }   /* Sadness */
-.mascot-left { height: 250px; left: -115px; top: 50%; transform: translateY(-50%); }     /* Ennui */
-.mascot-bottom-left { height: 140px; left: -34px; bottom: -14px; }
-#joinRoom-modal .mascot-right { height: 240px; right: -128px; }                          /* Embarrassment */
-#result-modal .mascot-left[src*="win"] { height: 320px; left: -209px; }                  /* Joy */
-#result-modal .mascot-left[src*="losestreak"] { height: 230px; left: -173px; }           /* Anger */
-/* Game ended / Room closed: centered like the result pop-ups, × in the card's corner */
-.ended-card { padding: 32px 26px; text-align: center; }
-.ended-card .modal-head { justify-content: center; margin-bottom: 10px; }
-.ended-card .modal-title { flex: none; font-size: 26px; font-weight: 800; }
-.ended-card .modal-icon-button { position: absolute; top: 10px; right: 10px; }
-.ended-card .modal-message { padding: 0 8px; }
-.ended-card .modal-details { margin-top: 16px; }
+.modal-details {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.55);
+  text-align: center;
+}
+.modal-details p:first-child {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--popup-title);
+}
+.modal-details p:nth-child(2) {
+  margin: 2px 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+.modal-details p:nth-child(3) {
+  font-size: 13px;
+}
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 18px;
+}
+.modal-actions .btn {
+  flex: 1;
+  max-width: 200px;
+}
 
-/* How to play */
-#howToPlay-modal .modal-wrapper { width: min(560px, 100%); }
-#howToPlay-modal .modal-actions { justify-content: flex-end; }
-#howToPlay-modal .modal-actions .btn { flex: none; }
-.steps-box { padding: 12px 14px 46px; border: 1px solid #8e90a8; background: rgba(255, 255, 255, 0.35); }
-.step strong { display: block; color: var(--popup-title); font-size: 12px; }
-.step p { margin: 2px 0 10px; font-size: 12px; line-height: 1.4; }
-.steps-note { margin-top: 6px; font-size: 12px; }
+.modal-mascot {
+  position: absolute;
+  z-index: 2;
+  width: auto;
+  pointer-events: none;
+}
+.modal-mascot.mascot-behind {
+  z-index: 0;
+}
+.mascot-top-right {
+  height: 180px;
+  right: 14px;
+  top: -128px;
+}
+.mascot-right {
+  height: 230px;
+  right: -132px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.mascot-left {
+  height: 250px;
+  left: -115px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.mascot-bottom-left {
+  height: 140px;
+  left: -34px;
+  bottom: -14px;
+}
+#joinRoom-modal .mascot-right {
+  height: 240px;
+  right: -128px;
+}
+#result-modal .mascot-left[src*="win"] {
+  height: 320px;
+  left: -209px;
+}
+#result-modal .mascot-left[src*="losestreak"] {
+  height: 230px;
+  left: -173px;
+}
 
-/* Result pop-up */
-.result-card { text-align: center; }
-.result-card .modal-head { justify-content: center; }
-.result-card .modal-title { flex: none; font-size: 28px; font-weight: 800; }
-.result-pictures { display: flex; justify-content: center; gap: 8px; }
-.result-pictures .character-image { width: 110px; height: 110px; }
-.result-pictures .is-loser { opacity: 0.4; filter: grayscale(0.6); }
-.result-message { margin-top: 8px; }
-.result-status { min-height: 1.4em; margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--popup-title); }
-#spectatorResult-modal .modal-actions .btn { white-space: nowrap; padding-left: 12px; padding-right: 12px; }  /* KEEP WATCHING on one line */
+.ended-card {
+  padding: 32px 26px;
+  text-align: center;
+}
+.ended-card .modal-head {
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.ended-card .modal-title {
+  flex: none;
+  font-size: 26px;
+  font-weight: 800;
+}
+.ended-card .modal-icon-button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+.ended-card .modal-message {
+  padding: 0 8px;
+}
+.ended-card .modal-details {
+  margin-top: 16px;
+}
+
+#howToPlay-modal .modal-wrapper {
+  width: min(560px, 100%);
+}
+#howToPlay-modal .modal-actions {
+  justify-content: flex-end;
+}
+#howToPlay-modal .modal-actions .btn {
+  flex: none;
+}
+.steps-box {
+  padding: 12px 14px 46px;
+  border: 1px solid #8e90a8;
+  background: rgba(255, 255, 255, 0.35);
+}
+.step strong {
+  display: block;
+  color: var(--popup-title);
+  font-size: 12px;
+}
+.step p {
+  margin: 2px 0 10px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.steps-note {
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.result-card {
+  text-align: center;
+}
+.result-card .modal-head {
+  justify-content: center;
+}
+.result-card .modal-title {
+  flex: none;
+  font-size: 28px;
+  font-weight: 800;
+}
+.result-pictures {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.result-pictures .character-image {
+  width: 110px;
+  height: 110px;
+}
+.result-pictures .is-loser {
+  opacity: 0.4;
+  filter: grayscale(0.6);
+}
+.result-message {
+  margin-top: 8px;
+}
+.result-status {
+  min-height: 1.4em;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--popup-title);
+}
+#spectatorResult-modal .modal-actions .btn {
+  white-space: nowrap;
+  padding-left: 12px;
+  padding-right: 12px;
+}

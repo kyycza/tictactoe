@@ -1,23 +1,18 @@
-// confirm-modal.js — "Are you sure?" pop-ups (quit, leave, restart) and
-// one-button pop-ups. Leave out cancelText for one button; leave out confirmText too
-// for a pop-up closed only by its × (game ended, room closed).
-// options: { id, title, message, details (extra lines in a box, e.g. the final
-//   score), confirmText, cancelText, danger (red button), onConfirm, mascot,
-//   mascotPosition, mascotBehind }
-
 import { closeAllPopups, setupButton } from "../utils/helpers.js";
-import { getRoleName } from "../utils/room-store.js";
-import { clearCurrentSeat } from "../utils/storage.js";
+import { getRoleName } from "../services/game-controller.js";
+import { clearCurrentSeat } from "../services/storage.js";
 import { Modal } from "./modal.js";
 import { goTo } from "../main.js";
 
 export class ConfirmModal {
   constructor(options) {
     this.options = options;
-    // id, title and the mascot options go straight to the Modal. No ×:
-    // the Cancel / Stay button already closes it (unless there are no buttons at all).
     const hasButtons = Boolean(options.confirmText || options.cancelText);
-    this.modal = new Modal({ ...options, dismissible: !hasButtons || Boolean(options.cancelText), showClose: !hasButtons });
+    this.modal = new Modal({
+      ...options,
+      dismissible: !hasButtons || Boolean(options.cancelText),
+      showClose: !hasButtons,
+    });
     this.initializeElements();
     this.setAttributes();
     this.appendElements();
@@ -26,7 +21,9 @@ export class ConfirmModal {
   initializeElements() {
     this.message = document.createElement("p");
     this.details = document.createElement("div");
-    this.detailLines = (this.options.details || []).map(() => document.createElement("p"));
+    this.detailLines = (this.options.details || []).map(() =>
+      document.createElement("p"),
+    );
     this.cancelButton = document.createElement("button");
     this.confirmButton = document.createElement("button");
   }
@@ -35,22 +32,36 @@ export class ConfirmModal {
     this.message.classList.add("modal-message");
     this.message.textContent = this.options.message;
     this.details.classList.add("modal-details");
-    this.detailLines.forEach((line, index) => (line.textContent = this.options.details[index]));
+    this.detailLines.forEach(
+      (line, index) => (line.textContent = this.options.details[index]),
+    );
 
     const confirmStyle = this.options.danger ? "btn-danger" : "btn-primary";
-    setupButton(this.confirmButton, this.options.confirmText || "", [confirmStyle], () => {
-      this.modal.close();
-      this.options.onConfirm();
-    });
-    setupButton(this.cancelButton, this.options.cancelText || "", ["btn-secondary"], () => this.modal.close());
+    setupButton(
+      this.confirmButton,
+      this.options.confirmText || "",
+      [confirmStyle],
+      () => {
+        this.modal.close();
+        this.options.onConfirm();
+      },
+    );
+    setupButton(
+      this.cancelButton,
+      this.options.cancelText || "",
+      ["btn-secondary"],
+      () => this.modal.close(),
+    );
   }
 
   appendElements() {
     this.details.append(...this.detailLines);
     this.modal.body.append(this.message);
     if (this.detailLines.length) this.modal.body.append(this.details);
-    if (this.options.cancelText) this.modal.setActions(this.cancelButton, this.confirmButton);
-    else if (this.options.confirmText) this.modal.setActions(this.confirmButton);
+    if (this.options.cancelText)
+      this.modal.setActions(this.cancelButton, this.confirmButton);
+    else if (this.options.confirmText)
+      this.modal.setActions(this.confirmButton);
     else this.modal.actions.remove(); // no buttons: the × in the corner closes it
   }
 
@@ -59,8 +70,6 @@ export class ConfirmModal {
   }
 }
 
-// The pop-up when a room is over (Game ended, Room closed). The home page is already
-// behind it, so the only control is the × in the corner. No mascot.
 export function showRoomEnded(id, title, message, details) {
   clearCurrentSeat();
   closeAllPopups();
@@ -70,8 +79,8 @@ export function showRoomEnded(id, title, message, details) {
     message,
     details,
   });
-  popup.modal.card.classList.add("ended-card"); // centered, like the result pop-ups (popups.css)
-  // Go home first (changing the page closes pop-ups), then show the pop-up on top of it
+  popup.modal.card.classList.add("ended-card");
+
   if (window.location.hash === "#home") {
     goTo("home");
     popup.open();
@@ -81,7 +90,6 @@ export function showRoomEnded(id, title, message, details) {
   }
 }
 
-// The FINAL SCORE lines for a Game ended pop-up (used when someone leaves a game)
 export function finalScoreDetails(room) {
   const { scores } = room;
   return [

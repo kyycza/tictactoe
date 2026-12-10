@@ -1,6 +1,6 @@
 import { createCharacterImage } from "../utils/characters.js";
 import { createEmptyBoard } from "../utils/game-logic.js";
-import { getRoleName } from "../utils/room-store.js";
+import { getRoleName } from "../services/game-controller.js";
 
 export class GameBoard {
   constructor(onSquareClick) {
@@ -13,7 +13,9 @@ export class GameBoard {
 
   initializeElements() {
     this.container = document.createElement("div");
-    this.squares = Array.from({ length: 9 }, () => document.createElement("button"));
+    this.squares = Array.from({ length: 9 }, () =>
+      document.createElement("button"),
+    );
   }
 
   setAttributes() {
@@ -26,7 +28,9 @@ export class GameBoard {
       square.type = "button";
       square.classList.add("square");
       square.addEventListener("click", () => this.onSquareClick(index));
-      square.addEventListener("animationend", () => square.classList.remove("shake"));
+      square.addEventListener("animationend", () =>
+        square.classList.remove("shake"),
+      );
     });
   }
 
@@ -43,13 +47,17 @@ export class GameBoard {
       const square = this.squares[index];
       if (this.shownBoard[index] !== tile) {
         square.replaceChildren();
-        if (tile) square.append(createCharacterImage(room.players[tile].character));
+        if (tile)
+          square.append(createCharacterImage(room.players[tile].character));
         square.classList.toggle("just-placed", tile !== "");
       }
       square.dataset.mark = tile;
       square.classList.toggle("is-filled", tile !== "");
       square.classList.toggle("is-win", room.winLine.includes(index));
-      square.setAttribute("aria-label", `Square ${index + 1}, ${tile ? getRoleName(room, tile) : "empty"}`);
+      square.setAttribute(
+        "aria-label",
+        `Square ${index + 1}, ${tile ? getRoleName(room, tile) : "empty"}`,
+      );
     });
     this.shownBoard = room.board.slice();
   }

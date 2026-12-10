@@ -1,46 +1,137 @@
-@font-face { font-family: "Roboto"; font-weight: 400; font-display: swap; src: url("../assets/fonts/roboto-400.woff2") format("woff2"); }
-@font-face { font-family: "Roboto"; font-weight: 500; font-display: swap; src: url("../assets/fonts/roboto-500.woff2") format("woff2"); }
-@font-face { font-family: "Roboto"; font-weight: 700 900; font-display: swap; src: url("../assets/fonts/roboto-700.woff2") format("woff2"); }
+@font-face {
+  font-family: "Roboto";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/roboto-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Roboto";
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/roboto-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Roboto";
+  font-weight: 700 900;
+  font-display: swap;
+  src: url("../assets/fonts/roboto-700.woff2") format("woff2");
+}
 
 :root {
-  --main-button: #FFD23F;  --popup-card: #C9CBDC;  --input-field: #E6E7EE;  --popup-title: #311F67;
-  --error-text: #FF0000;  --toast-background: #544D7F;  --toast-success: #309B4B;  --toast-error: #FF5757;
-  --status-badge: #191B56;  --lobby-card: #F4F6FC;  --ready-green: #309B4B;  --empty-tile: #F4F4FA;
-  --text-dark: #191B56;
-  --glass-button: linear-gradient(0deg, rgba(200, 192, 217, 0.62), rgba(252, 250, 255, 0.88));
-  --x-color: #F4F6FC;  --x-text: #191B56;  --x-image: none;
-  --o-color: #F4F6FC;  --o-text: #191B56;  --o-image: none;
+  --main-button: #ffd23f;
+  --popup-card: #c9cbdc;
+  --input-field: #e6e7ee;
+  --popup-title: #311f67;
+  --error-text: #ff0000;
+  --toast-background: #544d7f;
+  --toast-success: #309b4b;
+  --toast-error: #ff5757;
+  --status-badge: #191b56;
+  --lobby-card: #f4f6fc;
+  --ready-green: #309b4b;
+  --empty-tile: #f4f4fa;
+  --text-dark: #191b56;
+  --glass-button: linear-gradient(
+    0deg,
+    rgba(200, 192, 217, 0.62),
+    rgba(252, 250, 255, 0.88)
+  );
+  --x-color: #f4f6fc;
+  --x-text: #191b56;
+  --x-image: none;
+  --o-color: #f4f6fc;
+  --o-text: #191b56;
+  --o-image: none;
 
   --font: "Roboto", sans-serif;
   --shadow: 0 6px 18px rgba(10, 6, 40, 0.35);
   --focus-ring: 0 0 0 3px rgba(49, 31, 103, 0.2);
-  /* Sizes scale with the window (width and height), so every screen fits */
+
   --gap: clamp(14px, 3vw, 40px);
   --tile-size: min(120px, 15vh, 10vw);
   --lobby-card-width: max(110px, min(200px, 24vh, 19vw));
   --game-card-width: max(90px, min(180px, 24vh, 15vw));
   --board-size: min(430px, 56vh, 50vw);
 }
-[data-role="X"], [data-mark="X"], [data-preview="X"] { --role-color: var(--x-color); --role-text: var(--x-text); --role-image: var(--x-image); }
-[data-role="O"], [data-mark="O"], [data-preview="O"] { --role-color: var(--o-color); --role-text: var(--o-text); --role-image: var(--o-image); }
+[data-role="X"],
+[data-mark="X"],
+[data-preview="X"] {
+  --role-color: var(--x-color);
+  --role-text: var(--x-text);
+  --role-image: var(--x-image);
+}
+[data-role="O"],
+[data-mark="O"],
+[data-preview="O"] {
+  --role-color: var(--o-color);
+  --role-text: var(--o-text);
+  --role-image: var(--o-image);
+}
 
-* { box-sizing: border-box; min-width: 0; }
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
 
-html, body, #app { height: 100%; }
+html,
+body,
+#app {
+  height: 100%;
+}
 body {
-  margin: 0; overflow: hidden; font-family: var(--font); color: var(--text-dark);
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font);
+  color: var(--text-dark);
   background: #241a5c url("../assets/background.jpg") center / cover no-repeat;
 }
-button { font: inherit; }
-h1, h2, p { margin: 0; }
-img { display: block; max-width: 100%; }
-:focus-visible { outline: 3px solid var(--main-button); outline-offset: 3px; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.icon { width: 16px; height: 16px; flex: none; }
-.character-image { width: 100%; height: 100%; object-fit: contain; }
+button {
+  font: inherit;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+img {
+  display: block;
+  max-width: 100%;
+}
+:focus-visible {
+  outline: 3px solid var(--main-button);
+  outline-offset: 3px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.character-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 
-.screen { height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto; padding: 24px 32px; }
+.screen {
+  height: 100vh;
+  height: 100dvh;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 32px;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
