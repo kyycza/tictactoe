@@ -46,7 +46,13 @@
 #joinRoom-modal .mascot-right { height: 240px; right: -128px; }                          /* Embarrassment */
 #result-modal .mascot-left[src*="win"] { height: 320px; left: -209px; }                  /* Joy */
 #result-modal .mascot-left[src*="losestreak"] { height: 230px; left: -173px; }           /* Anger */
-#gameEnded-modal .modal-card, #gameLeft-modal .modal-card, #roomClosed-modal .modal-card { min-height: 250px; display: flex; flex-direction: column; justify-content: center; }
+/* Game ended / Room closed: centered like the result pop-ups, × in the card's corner */
+.ended-card { padding: 32px 26px; text-align: center; }
+.ended-card .modal-head { justify-content: center; margin-bottom: 10px; }
+.ended-card .modal-title { flex: none; font-size: 26px; font-weight: 800; }
+.ended-card .modal-icon-button { position: absolute; top: 10px; right: 10px; }
+.ended-card .modal-message { padding: 0 8px; }
+.ended-card .modal-details { margin-top: 16px; }
 
 /* How to play */
 #howToPlay-modal .modal-wrapper { width: min(560px, 100%); }

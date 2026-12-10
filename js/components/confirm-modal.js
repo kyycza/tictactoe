@@ -5,7 +5,6 @@
 //   score), confirmText, cancelText, danger (red button), onConfirm, mascot,
 //   mascotPosition, mascotBehind }
 
-import { ASSETS } from "../utils/characters.js";
 import { closeAllPopups, setupButton } from "../utils/helpers.js";
 import { getRoleName } from "../utils/room-store.js";
 import { clearCurrentSeat } from "../utils/storage.js";
@@ -61,7 +60,7 @@ export class ConfirmModal {
 }
 
 // The pop-up when a room is over (Game ended, Room closed). The home page is already
-// behind it, so the only control is the × in the corner. Sadness peeks from behind the card.
+// behind it, so the only control is the × in the corner. No mascot.
 export function showRoomEnded(id, title, message, details) {
   clearCurrentSeat();
   closeAllPopups();
@@ -70,10 +69,8 @@ export function showRoomEnded(id, title, message, details) {
     title,
     message,
     details,
-    mascot: ASSETS.mascots.lose,
-    mascotPosition: "right",
-    mascotBehind: true,
   });
+  popup.modal.card.classList.add("ended-card"); // centered, like the result pop-ups (popups.css)
   // Go home first (changing the page closes pop-ups), then show the pop-up on top of it
   if (window.location.hash === "#home") {
     goTo("home");
