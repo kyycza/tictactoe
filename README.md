@@ -1,10 +1,10 @@
-# Tic-Tac-Toe: Inside Out
+# Tic-Tac-Toe: Inside Out 
 
 **UI/UX — HTML / CSS / JavaScript**
 By: Kyle Arcega
 
 A two-player Tic-Tac-Toe game that runs in the browser. Two players on different
-windows or devices play against each other through the instructor's servlet
+windows play against each other through the servlet
 (`TicTacToeServer.war`). Instead of X and O, each player picks one of the nine
 Inside Out emotions as their mark.
 
@@ -35,14 +35,6 @@ Then open the game in one of these ways:
 Open the game in **two windows** (or two devices) to play. Each window or tab is its own
 player. A third window can watch the game.
 
-The game finds the servlet by itself. It tries the address the page was opened from,
-then `localhost` and `127.0.0.1`, with the deployment names `TicTacToeServer` and
-`tictactoe` (see `SERVER_PATHS` in `js/services/api.js`).
-
-**Playing on a phone:** the phone must be on the same Wi-Fi as the computer running
-Payara, and Windows Firewall must allow port 8080. Open
-`http://<computer's IP>:8080/TicTacToeUI/` (find the IP with `ipconfig`).
-
 ---
 
 ## How to play
@@ -58,7 +50,6 @@ Payara, and Windows Firewall must allow port 8080. Open
    **QUIT** ends the game for both players.
 
 To only watch, press **SPECTATE** on the landing page and type the room code.
-The same steps are in **HOW TO PLAY** on the landing page.
 
 ---
 
