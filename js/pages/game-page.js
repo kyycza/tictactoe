@@ -5,8 +5,8 @@ import { applyPlayerColors } from "../utils/characters.js";
 import { isBoardEmpty } from "../utils/game-logic.js";
 import { setStatusText, setupIconButton, setupRoomChip, tryAction } from "../utils/helpers.js";
 import { icon } from "../utils/icons.js";
-import { exitToHome, getRoleName, getRoom, makeMove, requestRematch, restartRound, showNewNotice, watchRoom } from "../utils/room-store.js";
-import { ConfirmModal, showRoomEnded } from "../components/confirm-modal.js";
+import { exitToHome, getRoleName, getRoom, leaveRoom, makeMove, requestRematch, restartRound, showNewNotice, watchRoom } from "../utils/room-store.js";
+import { ConfirmModal, finalScoreDetails, showRoomEnded } from "../components/confirm-modal.js";
 import { GameBoard } from "../components/game-board.js";
 import { GamePlayerCard } from "../components/game-player-card.js";
 import { ResultModal } from "../components/result-modal.js";
@@ -187,23 +187,26 @@ export class GamePage {
       title: this.isSpectator ? "STOP WATCHING?" : "QUIT THE GAME?",
       message: this.isSpectator
         ? "You'll leave this room. The players can keep playing."
-        : "This ends the game for both players and the scores will be lost.",
+        : "This ends the game for both players. You'll see the final score before you go home.",
       confirmText: this.isSpectator ? "LEAVE" : "QUIT GAME",
       cancelText: "STAY",
       danger: true,
-      onConfirm: () => exitToHome(this),
+      onConfirm: () => (this.isSpectator ? exitToHome(this) : this.leaveWithFinalScore()),
     }).open();
+  }
+
+  // A player quit on purpose: end the game on the server, but show the final score first
+  leaveWithFinalScore() {
+    const room = this.room;
+    this.destroy(); // stop watching first, so this page doesn't show "Game ended" for its own quitting
+    leaveRoom();
+    showRoomEnded("gameLeft-modal", "GAME ENDED", "You left the game, so the game has ended.", finalScoreDetails(room));
   }
 
   // The other player quit or closed their window
   showGameEnded(room) {
     this.destroy();
-    const scores = this.room.scores;
     const who = room && room.leftBy ? room.leftBy : "A player";
-    showRoomEnded("gameEnded-modal", "GAME ENDED", `${who} left the game, so the game has ended.`, [
-      "FINAL SCORE",
-      `${getRoleName(this.room, "X")} ${scores.X} – ${scores.O} ${getRoleName(this.room, "O")}`,
-      `Draws: ${scores.draw}`,
-    ]);
+    showRoomEnded("gameEnded-modal", "GAME ENDED", `${who} left the game, so the game has ended.`, finalScoreDetails(this.room));
   }
 }

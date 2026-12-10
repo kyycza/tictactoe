@@ -6,6 +6,7 @@
 
 import { ASSETS } from "../utils/characters.js";
 import { closeAllPopups, setupButton } from "../utils/helpers.js";
+import { getRoleName } from "../utils/room-store.js";
 import { clearCurrentSeat } from "../utils/storage.js";
 import { Modal } from "./modal.js";
 import { goTo } from "../main.js";
@@ -72,4 +73,14 @@ export function showRoomEnded(id, title, message, details) {
     mascotBehind: true,
     onConfirm: () => goTo("home"),
   }).open();
+}
+
+// The FINAL SCORE lines for a Game ended pop-up (when a player quits or the other player leaves)
+export function finalScoreDetails(room) {
+  const { scores } = room;
+  return [
+    "FINAL SCORE",
+    `${getRoleName(room, "X")} ${scores.X} – ${scores.O} ${getRoleName(room, "O")}`,
+    `Draws: ${scores.draw}`,
+  ];
 }

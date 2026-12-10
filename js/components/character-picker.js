@@ -47,14 +47,18 @@ export class CharacterPicker {
     this.container.append(...this.tiles);
   }
 
-  // mine: your character id; locked: the other player's character id
-  update(mine, locked, disabled) {
+  // picked: the id(s) to give a white border (your pick, or both picks for a spectator)
+  // locked: the id(s) to lock (the other player's pick; nothing for a spectator)
+  update(picked, locked, disabled) {
+    const pickedIds = [].concat(picked).filter(Boolean);
+    const lockedIds = [].concat(locked).filter(Boolean);
     this.container.classList.toggle("is-disabled", disabled);
     CHARACTERS.forEach((character, index) => {
       const tile = this.tiles[index];
-      tile.classList.toggle("is-mine", character.id === mine);
-      tile.classList.toggle("is-locked", character.id === locked);
-      tile.setAttribute("aria-pressed", character.id === mine ? "true" : "false");
+      const isPicked = pickedIds.includes(character.id);
+      tile.classList.toggle("is-mine", isPicked);
+      tile.classList.toggle("is-locked", lockedIds.includes(character.id));
+      tile.setAttribute("aria-pressed", isPicked ? "true" : "false");
     });
   }
 }

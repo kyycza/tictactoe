@@ -94,12 +94,15 @@ export class LobbyPage {
     this.cardO.update(room);
 
     // Your pick has a white border, the other player's pick is locked.
-    // Spectators see Player 1's pick bordered and Player 2's locked.
-    const myRole = this.role === "spectator" ? "X" : this.role;
-    const me = room.players[myRole];
-    const opponent = room.players[otherRole(myRole)];
-    const pickerDisabled = this.role === "spectator" || me.ready;
-    this.picker.update(me.character, opponent ? opponent.character : "", pickerDisabled);
+    // Spectators didn't pick anything: both players' picks get the white border, none locked.
+    if (this.role === "spectator") {
+      const picks = ["X", "O"].map((role) => (room.players[role] ? room.players[role].character : ""));
+      this.picker.update(picks, [], true);
+    } else {
+      const me = room.players[this.role];
+      const opponent = room.players[otherRole(this.role)];
+      this.picker.update(me.character, opponent ? opponent.character : "", me.ready);
+    }
 
     this.updateStartButton(room);
     showNewNotice(this, room);

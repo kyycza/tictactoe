@@ -216,7 +216,17 @@ export async function createRoom(playerName) {
   return room;
 }
 
-// asSpectator: true for the SPECTATE button. Returns the new room.
+// Before joining: does the room exist, and does it already have 2 players?
+export async function lookupRoom(roomCode) {
+  const code = roomCode.trim().toUpperCase();
+  const names = parseBoard(await getBoard(roomKeys.names(code)));
+  if (!names) return { exists: false, full: false };
+  return { exists: true, full: await checkGame(code) };
+}
+
+// asSpectator: true to only watch (no name needed). If you ask to play but the
+// room is already full, you join as a spectator instead. Returns the new room
+// (check room.role to see which one you got).
 export async function joinRoom(roomCode, playerName, asSpectator) {
   const code = roomCode.trim().toUpperCase();
   const names = parseBoard(await getBoard(roomKeys.names(code)));
@@ -228,14 +238,16 @@ export async function joinRoom(roomCode, playerName, asSpectator) {
       throw gameError(`"${playerName}" is already in this room. Please use another name.`, "name");
     }
     const answer = await createGame(code);
-    if (answer === SERVER.ALREADY_STARTED) throw gameError("This room is full. Press Spectate to watch the game.", "code");
-    if (answer !== "O") {
-      await resetGame(code); // we just made an empty room by mistake: remove it
-      throw gameError("No room found. Please try again.", "code");
+    if (answer !== SERVER.ALREADY_STARTED) {
+      if (answer !== "O") {
+        await resetGame(code); // we just made an empty room by mistake: remove it
+        throw gameError("No room found. Please try again.", "code");
+      }
+      role = "O";
+      await writeName(code, playerName, 1);
+      await writePlayerState(code, "O", "", false);
     }
-    role = "O";
-    await writeName(code, playerName, 1);
-    await writePlayerState(code, "O", "", false);
+    // ALREADY_STARTED: someone took the last seat first, so you watch instead
   }
 
   const room = newRoom(code, role);
