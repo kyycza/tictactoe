@@ -192,9 +192,6 @@
   .hint {
     font-size: 13px;
   }
-  #offline-badge {
-    font-size: 10px;
-  }
 }
 
 @media (max-width: 360px) {

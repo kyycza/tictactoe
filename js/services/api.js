@@ -1,9 +1,5 @@
-import { showToast } from "../components/toast.js";
-
-const SERVER_URL = "http://localhost:8080/TicTacToeServer/tictactoeserver";
 const SERVER_PORT = 8080;
-const SERVER_PATHS = [];
-const ALLOW_OFFLINE_MODE = false;
+const SERVER_PATHS = ["TicTacToeServer", "tictactoe"];
 
 export const SERVER = {
   NOT_STARTED: "[GAME NOT YET STARTED]",
@@ -11,13 +7,11 @@ export const SERVER = {
   TAKEN: "[TAKEN]",
 };
 
-let serverMode = "";
 let serverBaseUrl = "";
 let detecting = null;
 
 async function callServer(action, params, keepalive = false) {
-  if (serverMode === "") await detectServer();
-  if (serverMode === "offline") return callOfflineServer(action, params);
+  if (!serverBaseUrl) await detectServer();
 
   const url = `${serverBaseUrl}/${action}?${new URLSearchParams(params)}`;
   let response;
@@ -34,7 +28,6 @@ async function callServer(action, params, keepalive = false) {
 }
 
 function getServerCandidates() {
-  if (SERVER_URL) return [SERVER_URL];
   const hosts = [
     ...new Set(
       [window.location.hostname, "localhost", "127.0.0.1"].filter(Boolean),
@@ -74,32 +67,13 @@ async function findServer() {
   for (const candidate of getServerCandidates()) {
     if (await servletAnswers(candidate)) {
       serverBaseUrl = candidate;
-      serverMode = "online";
       return;
     }
   }
-  if (!ALLOW_OFFLINE_MODE) {
-    detecting = null;
-    throw new Error(
-      "Could not reach the game server. Make sure Payara is running.",
-    );
-  }
-  serverMode = "offline";
-  showOfflineBadge();
-  showToast(
-    "Game server not found: offline mode. Only windows of this browser can play together.",
-    "error",
+  detecting = null;
+  throw new Error(
+    "Could not reach the game server. Make sure Payara is running.",
   );
-}
-
-function showOfflineBadge() {
-  if (document.getElementById("offline-badge")) return;
-  const badge = document.createElement("p");
-  badge.id = "offline-badge";
-  badge.textContent =
-    "Offline mode: Payara not found. Only windows of this browser can play together.";
-  document.body.append(badge);
-  document.body.classList.add("is-offline");
 }
 
 export function createGame(key, keepalive = false) {
@@ -120,45 +94,4 @@ export async function checkGame(key) {
 
 export function getBoard(key) {
   return callServer("board", { key });
-}
-
-function callOfflineServer(action, params) {
-  const storageKey = `offline-game-${params.key}`;
-  const saved = localStorage.getItem(storageKey);
-  const game = saved ? JSON.parse(saved) : null;
-  const boardText = (board) => board.map((tile) => tile + ":").join("");
-  const save = (value) =>
-    localStorage.setItem(storageKey, JSON.stringify(value));
-
-  if (action === "createGame") {
-    if (!game) {
-      save({ players: 1, board: Array(9).fill("") });
-      return "X";
-    }
-    if (game.players === 1) {
-      game.players = 2;
-      save(game);
-      return "O";
-    }
-    return SERVER.ALREADY_STARTED;
-  }
-  if (action === "check") return game && game.players === 2 ? "true" : "false";
-  if (action === "board")
-    return game && game.players === 2
-      ? boardText(game.board)
-      : SERVER.NOT_STARTED;
-  if (action === "move") {
-    if (!game || game.players !== 2) return "";
-    const index = Number(params.y) * 3 + Number(params.x);
-    if (game.board[index] !== "") return SERVER.TAKEN;
-    game.board[index] = params.tile;
-    save(game);
-    return boardText(game.board);
-  }
-  if (action === "reset") {
-    if (!game) return "[NO GAME TO RESET]";
-    localStorage.removeItem(storageKey);
-    return "[EXIT]";
-  }
-  return "";
 }

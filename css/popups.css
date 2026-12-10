@@ -247,3 +247,6 @@
   padding-left: 12px;
   padding-right: 12px;
 }
+#spectate-modal .modal-body > .form-message:first-child {
+  margin: -6px 0 18px;
+}

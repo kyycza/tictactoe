@@ -42,7 +42,7 @@ export class SpectateModal {
   setAttributes() {
     this.hint.classList.add("form-message");
     this.hint.textContent =
-      "Enter the room code to watch the game. You don't need a name.";
+      "Enter the room code to watch the game.";
     this.message.classList.add("form-message");
     setupButton(this.watchButton, "WATCH GAME", ["btn-primary"], () =>
       this.handleWatch(),

@@ -4,6 +4,15 @@
   align-items: center;
   gap: 14px;
 }
+
+#turn-game {
+  margin-top: auto;
+}
+#restart-game,
+#watching-game {
+  margin-bottom: auto;
+}
+
 .turn-pill {
   padding: 8px 26px;
   border-radius: 10px;
@@ -18,7 +27,7 @@
     color 0.2s;
 }
 .game-middle {
-  flex: 1;
+  flex: 0 1 auto;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
