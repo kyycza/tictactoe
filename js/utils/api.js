@@ -13,10 +13,10 @@
 
 import { showToast } from "../components/toast.js";
 
-const SERVER_URL = "";
+const SERVER_URL = "http://localhost:8080/TicTacToeServer/tictactoeserver";
 const SERVER_PORT = 8080;
-const SERVER_PATHS = ["tictactoe", "TicTacToeServer_3", "TicTacToeServer", "TicTacToe", "tictactoeserver"];
-const ALLOW_OFFLINE_MODE = true;
+const SERVER_PATHS = [];
+const ALLOW_OFFLINE_MODE = false;
 
 // What the servlet sends back
 export const SERVER = {
