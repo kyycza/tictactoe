@@ -6,7 +6,8 @@ import {
   resetGame,
   sendMove,
 } from "./api.js";
-import { clearCurrentSeat, saveCurrentSeat } from "./storage.js";
+import { clearCurrentSeat, getPlayerId, saveCurrentSeat } from "./storage.js";
+import { saveMove } from "./history-api.js";
 import { startSync, stopSync } from "./game-sync.js";
 import { ROLE_LABELS, getCharacter } from "../utils/characters.js";
 import {
@@ -17,6 +18,7 @@ import {
   otherRole,
 } from "../utils/game-logic.js";
 import { generateRoomCode } from "../utils/helpers.js";
+import { formatDateSave, makeGameId } from "../utils/game-record.js";
 import { showToast } from "../components/toast.js";
 import { goTo } from "../main.js";
 
@@ -415,7 +417,24 @@ export function makeMove(index) {
       throw gameError("Your move didn't go through. Please try again.");
 
     applyBoard(room, board);
+    await saveMoveToHistory(room, index);
   });
+}
+
+async function saveMoveToHistory(room, index) {
+  const me = room.players[room.role];
+  try {
+    await saveMove({
+      gameid: makeGameId(room),
+      playerid: getPlayerId(me.name),
+      playerName: me.name,
+      symbol: room.role,
+      location: index,
+      datesave: formatDateSave(new Date()),
+    });
+  } catch (error) {
+    showToast(`Your move wasn't saved to the history. ${error.message}`, "error");
+  }
 }
 
 export function requestRematch() {
