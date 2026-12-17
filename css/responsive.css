@@ -84,14 +84,18 @@
   #logo-home .logo {
     height: min(220px, 26vh);
   }
-  #pills-home {
-    top: 0;
-  }
   #logo-home {
     transform: none;
   }
   #grid-home {
+    width: 100%;
     align-items: center;
+  }
+  #pills-home {
+    top: 0;
+  }
+  #pills-home .btn-chip {
+    padding: 4px 10px;
   }
   #grid-home .character-grid {
     --tile-size: min(88px, 10vh, 24vw);

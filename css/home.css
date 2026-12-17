@@ -33,11 +33,16 @@
 
 #pills-home {
   display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  align-self: stretch;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: 0;
+  min-width: 100%; /* as wide as the character grid, never wider */
   position: relative;
   top: -10px;
+}
+#pills-home .btn-chip {
+  white-space: nowrap;
 }
 #logo-home {
   transform: translateY(20px);
