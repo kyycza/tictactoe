@@ -4,6 +4,7 @@ import { markAway, startSync } from "./services/game-sync.js";
 import { clearCurrentSeat, getCurrentSeat, savePendingMessage, takePendingMessage } from "./services/storage.js";
 import { showToast } from "./components/toast.js";
 import { GamePage } from "./pages/game-page.js";
+import { HistoryPage } from "./pages/history-page.js";
 import { HomePage } from "./pages/home-page.js";
 import { LobbyPage } from "./pages/lobby-page.js";
 
@@ -11,6 +12,7 @@ const pages = {
   home: HomePage,
   lobby: LobbyPage,
   game: GamePage,
+  history: HistoryPage,
 };
 
 let currentPage = null;
@@ -21,7 +23,7 @@ export function goTo(pageName) {
 }
 
 // Sends the player to the page that matches their room
-function getAllowedPage() {
+function getAllowedPage(name) {
   const seat = getCurrentSeat();
   const room = seat ? getRoom() : null;
 
@@ -34,7 +36,7 @@ function getAllowedPage() {
     savePendingMessage(message);
     return "home";
   }
-  if (!room) return "home";
+  if (!room) return name === "history" ? "history" : "home";
   if (room.status === "waiting") return "lobby";
   return "game";
 }
@@ -43,7 +45,7 @@ function showPage() {
   let name = window.location.hash.slice(1);
   if (!pages[name]) name = "home";
 
-  const allowed = getAllowedPage();
+  const allowed = getAllowedPage(name);
   if (allowed !== name) {
     if (currentPage instanceof pages[allowed] && currentPage.confirmExit) {
       history.replaceState(null, "", "#" + allowed);

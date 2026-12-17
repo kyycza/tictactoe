@@ -6,7 +6,7 @@ import {
   resetGame,
   sendMove,
 } from "./api.js";
-import { clearCurrentSeat, getPlayerId, saveCurrentSeat } from "./storage.js";
+import { clearCurrentSeat, getPlayerId, saveCurrentSeat, saveGameInfo } from "./storage.js";
 import { saveMove } from "./history-api.js";
 import { startSync, stopSync } from "./game-sync.js";
 import { ROLE_LABELS, getCharacter } from "../utils/characters.js";
@@ -423,9 +423,17 @@ export function makeMove(index) {
 
 async function saveMoveToHistory(room, index) {
   const me = room.players[room.role];
+  const gameid = makeGameId(room);
+  saveGameInfo(gameid, {
+    room: room.code,
+    players: {
+      X: { name: room.players.X.name, character: room.players.X.character },
+      O: { name: room.players.O.name, character: room.players.O.character },
+    },
+  });
   try {
     await saveMove({
-      gameid: makeGameId(room),
+      gameid,
       playerid: getPlayerId(me.name),
       playerName: me.name,
       symbol: room.role,

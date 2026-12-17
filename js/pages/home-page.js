@@ -5,6 +5,7 @@ import { CreateRoomModal } from "../components/create-room-modal.js";
 import { HowToPlayModal } from "../components/how-to-play-modal.js";
 import { JoinRoomModal } from "../components/join-room-modal.js";
 import { SpectateModal } from "../components/spectate-modal.js";
+import { goTo } from "../main.js";
 
 export class HomePage {
   constructor() {
@@ -25,6 +26,7 @@ export class HomePage {
     this.createButton = document.createElement("button");
     this.joinButton = document.createElement("button");
     this.spectateButton = document.createElement("button");
+    this.historyButton = document.createElement("button");
   }
 
   setAttributes() {
@@ -62,11 +64,16 @@ export class HomePage {
       new SpectateModal().open(),
     );
     this.spectateButton.id = "spectate-home";
+
+    setupIconButton(this.historyButton, "history", "HISTORY", ["btn-chip"], () =>
+      goTo("history"),
+    );
+    this.historyButton.id = "history-home";
   }
 
   appendElements() {
     this.logoBlock.append(this.logo);
-    this.pillRow.append(this.spectateButton, this.howToPlayButton);
+    this.pillRow.append(this.spectateButton, this.historyButton, this.howToPlayButton);
     this.gridBlock.append(this.pillRow, this.characterGrid.container);
     this.buttonRow.append(this.createButton, this.joinButton);
     this.container.append(this.logoBlock, this.gridBlock, this.buttonRow);

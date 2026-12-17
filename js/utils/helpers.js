@@ -59,7 +59,7 @@ export async function tryAction(action, onError) {
   }
 }
 
-function generateUUID() {
+export function generateUUID() {
   if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   bytes[6] = (bytes[6] & 0x0f) | 0x40;
