@@ -11,9 +11,8 @@ function hashText(text, seed) {
   return (hash >>> 0).toString(16).padStart(8, "0");
 }
 
-// Both players get the same gameid for a round, without sending it to each other
-export function makeGameId(room) {
-  const text = [room.code, room.boardNo, room.players.X.name, room.players.O.name].join("|");
+// The same text always gives the same UUID-shaped ID
+function textToId(text) {
   const hex = HASH_SEEDS.map((seed) => hashText(text, seed)).join("");
   return [
     hex.slice(0, 8),
@@ -22,6 +21,16 @@ export function makeGameId(room) {
     "8" + hex.slice(17, 20),
     hex.slice(20, 32),
   ].join("-");
+}
+
+// Both players get the same gameid for a round, without sending it to each other
+export function makeGameId(room) {
+  return textToId([room.code, room.boardNo, room.players.X.name, room.players.O.name].join("|"));
+}
+
+// One name = one player on every browser ("Cha" and "cha" are the same player)
+export function makePlayerId(name) {
+  return textToId("player|" + name.trim().toLowerCase());
 }
 
 function twoDigits(number) {

@@ -1,8 +1,8 @@
 import { applyPlayerColors } from "../utils/characters.js";
 import { buildBoard, describeForPlayer, describeResult, getGameSummary } from "../utils/game-record.js";
 import { setStatusText, setupButton, setupIconButton } from "../utils/helpers.js";
-import { getGameMoves, getPlayerGames } from "../services/history-api.js";
-import { getGameInfo, getSavedPlayers, getSavedRooms } from "../services/storage.js";
+import { getAllPlayers, getGameMoves, getPlayerGames } from "../services/history-api.js";
+import { getGameInfo, getSavedRooms } from "../services/storage.js";
 import { HistoryItem } from "../components/history-item.js";
 import { ReplayBoard } from "../components/replay-board.js";
 import { goTo } from "../main.js";
@@ -11,7 +11,7 @@ const REPLAY_STEP_MS = 2000;
 
 export class HistoryPage {
   constructor() {
-    this.views = []; // the screens opened so far, so BACK can return to the last one
+    this.views = [];
     this.listTab = "player";
     this.viewNumber = 0;
     this.replayTimer = null;
@@ -58,8 +58,6 @@ export class HistoryPage {
     this.stopReplay();
   }
 
-  // ---------- moving between screens
-
   openView(view) {
     this.views.push(view);
     this.drawView(view);
@@ -71,7 +69,6 @@ export class HistoryPage {
     this.drawView(this.views[this.views.length - 1]);
   }
 
-  // Clears the screen and draws a view. The number stops an old, slow load from drawing over a newer screen.
   drawView(view) {
     this.stopReplay();
     this.viewNumber++;
@@ -82,8 +79,6 @@ export class HistoryPage {
   isStillShowing(number) {
     return number === this.viewNumber;
   }
-
-  // ---------- small building blocks
 
   createList() {
     const list = document.createElement("div");
@@ -107,7 +102,6 @@ export class HistoryPage {
     return label;
   }
 
-  // Loads the moves of many games at once. A game that fails keeps its error instead of stopping the others.
   async loadGames(gameids) {
     const games = await Promise.all(
       gameids.map(async (gameid) => {
@@ -122,8 +116,6 @@ export class HistoryPage {
     );
     return games.sort((a, b) => b.started.localeCompare(a.started)); // newest first
   }
-
-  // ---------- 1. Match history: BY PLAYER / BY ROOM
 
   showLists() {
     this.title.textContent = "MATCH HISTORY";
@@ -149,17 +141,26 @@ export class HistoryPage {
     else this.fillRooms(list);
   }
 
-  fillPlayers(list) {
-    const players = getSavedPlayers();
-    if (players.length === 0)
-      return this.showMessage(list, "No players on this browser yet. Play a game first!");
-
+  async fillPlayers(list) {
+    this.showMessage(list, "Loading players…");
     const number = this.viewNumber;
+
+    let players;
+    try {
+      players = (await getAllPlayers()).list;
+    } catch (error) {
+      if (!this.isStillShowing(number)) return;
+      const text = error.status === 404 ? "No players yet. Play a game first!" : error.message;
+      return this.showMessage(list, text, error.status !== 404);
+    }
+    if (!this.isStillShowing(number)) return;
+
+    list.replaceChildren();
     for (const player of players) {
       const item = new HistoryItem({
-        badge: player.name.charAt(0).toUpperCase(),
+        badge: player.playerName.charAt(0).toUpperCase(),
         type: "player",
-        title: player.name,
+        title: player.playerName,
         subtitle: "Loading…",
         trailingIcon: "chevronRight",
         onClick: () => this.openView(() => this.showPlayer(player)),
@@ -199,10 +200,8 @@ export class HistoryPage {
     }
   }
 
-  // ---------- 2a. One player's games (GET /players/{playerid}/games)
-
   async showPlayer(player) {
-    this.title.textContent = `PLAYER ${player.name}`;
+    this.title.textContent = `PLAYER ${player.playerName}`;
     const list = this.createList();
     this.showMessage(list, "Loading games…");
     const number = this.viewNumber;
@@ -215,7 +214,7 @@ export class HistoryPage {
       if (!this.isStillShowing(number)) return;
       const text =
         error.status === 404
-          ? `${error.message} ${player.name} has no saved games yet.`
+          ? `${error.message} ${player.playerName} has no saved games yet.`
           : error.message;
       return this.showMessage(list, text, true);
     }
@@ -241,8 +240,6 @@ export class HistoryPage {
       list.append(item.container);
     }
   }
-
-  // ---------- 2b. One room's games (rooms remembered by this browser)
 
   async showRoom(room) {
     this.title.textContent = `ROOM ${room.code}`;
@@ -272,7 +269,6 @@ export class HistoryPage {
     }
   }
 
-  // A game that couldn't be loaded shows the server's message (e.g. "Record not found.")
   createBrokenItem(game) {
     return new HistoryItem({
       badge: "!",
@@ -281,8 +277,6 @@ export class HistoryPage {
       subtitle: game.error.message,
     });
   }
-
-  // ---------- 3. Game details (GET /games/{gameid}), moves in ascending datesave
 
   showGame(game) {
     const { names } = game.summary;
@@ -318,8 +312,6 @@ export class HistoryPage {
     replayButton.id = "watchReplay-history";
     this.content.append(replayButton);
   }
-
-  // ---------- 4. Replay (bonus): one move every 2 seconds
 
   showReplay(game) {
     const info = getGameInfo(game.gameid);

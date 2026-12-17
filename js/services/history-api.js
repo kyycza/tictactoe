@@ -47,6 +47,10 @@ export function getPlayerGames(playerid) {
   return callHistory(`/players/${encodeURIComponent(playerid)}/games`);
 }
 
+export function getAllPlayers() {
+  return callHistory("/players");
+}
+
 export function getGameMoves(gameid) {
   return callHistory(`/games/${encodeURIComponent(gameid)}`);
 }
